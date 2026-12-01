@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b0e14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kanvasing SIU">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
+<title>Log Kanvasing & Visit Harian — PT Synergis Industrial Utama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+ :root{
+   --charcoal:#0b0e14;
+   --graphite:rgba(20, 26, 36, 0.88);
+   --graphite-2:#1d2636;
+   --spark:#ff5a1f;
+   --spark-2:#ffb020;
+   --cyan:#38bdf8;
+   --grad: linear-gradient(135deg, #ff5a1f 0%, #ff8a1f 52%, #ffb020 100%);
+   --grad-cool: linear-gradient(135deg, rgba(255,90,31,0.18) 0%, rgba(56,189,248,0.10) 100%);
+   --paper:#f5f7fa;
+   --steel:#94a3b8;
+   --line:rgba(148, 163, 184, 0.16);
+   --line-glow:rgba(255, 138, 31, 0.42);
+   --ok:#2fd58a;
+   --hot:#ff4d4d;
+   --warm:#ffb020;
+   --cold:#38bdf8;
+   --purple:#a78bfa;
+   --shadow: 0 12px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+ }
+ *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+ body{
+   background:
+     radial-gradient(ellipse 75% 42% at 50% -8%, rgba(255,90,31,0.20), transparent 65%),
+     radial-gradient(ellipse 55% 35% at 88% 18%, rgba(56,189,248,0.09), transparent 60%),
+     var(--charcoal);
+   color:var(--paper);
+   font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+   padding-bottom:108px;
+   min-height:100vh;
+ }
+ h1, h2, h3, .card-company, .btn-primary, .tab-btn, .stat-num, .section-title, label{
+   font-family:'Plus Jakarta Sans',sans-serif;
+ }
+ header{
+   position:sticky; top:0; z-index:20;
+   background:rgba(11, 14, 20, 0.86);
+   backdrop-filter:blur(18px) saturate(140%);
+   -webkit-backdrop-filter:blur(18px) saturate(140%);
+   border-bottom:1px solid var(--line);
+   padding:14px 18px 12px;
+ }
+ .header-top{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+ .header-left{display:flex; align-items:center; gap:12px; min-width:0;}
+ .header-icon{
+   width:40px; height:40px; border-radius:13px; background:var(--grad);
+   display:flex; align-items:center; justify-content:center; font-size:18px;
+   box-shadow:0 8px 20px rgba(255,90,31,0.35); flex-shrink:0;
+   border:1px solid rgba(255,255,255,0.22); overflow:hidden;
+ }
+ header h1{
+   font-size:16px; font-weight:800; letter-spacing:-0.01em;
+   background:linear-gradient(90deg, #ffffff 0%, #ffd27d 100%);
+   -webkit-background-clip:text; background-clip:text; color:transparent;
+ }
+ header .subtitle{font-size:11px; color:var(--steel); margin-top:2px; font-weight:500;}
+ .header-actions{display:flex; align-items:center; gap:7px; flex-shrink:0;}
+ .sync-dot-pill{
+   display:inline-flex; align-items:center; gap:5px;
+   background:rgba(20, 26, 36, 0.9); border:1px solid var(--line);
+   color:var(--steel); padding:6px 10px; border-radius:999px; font-size:10.5px; font-weight:700;
+   cursor:pointer;
+ }
+ .sync-dot{width:7px; height:7px; border-radius:50%; background:var(--steel);}
+ .sync-dot.ok{background:var(--ok); box-shadow:0 0 8px var(--ok);}
+ .install-pill{
+   display:none; align-items:center; gap:5px;
+   background:var(--grad); color:#0b0e14; border:none;
+   padding:7px 12px; border-radius:999px; font-size:11px; font-weight:800;
+   box-shadow:0 6px 16px rgba(255,90,31,0.38); cursor:pointer; flex-shrink:0;
+ }
+ .install-pill.show{display:inline-flex;}
+
+ .bottom-nav{
+   position:fixed; bottom:10px; left:12px; right:12px; z-index:30;
+   background:rgba(16, 21, 30, 0.90);
+   backdrop-filter:blur(20px) saturate(150%);
+   -webkit-backdrop-filter:blur(20px) saturate(150%);
+   border:1px solid rgba(255,255,255,0.12);
+   border-radius:20px;
+   display:flex; padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+   gap:4px; max-width:560px; margin:0 auto;
+   box-shadow:0 14px 34px rgba(0,0,0,0.55);
+ }
+ .tab-btn{
+   flex:1; background:transparent; border:none; color:var(--steel);
+   font-size:10.5px; padding:8px 3px 6px; border-radius:14px; font-weight:700;
+   transition:all 0.2s ease; display:flex; flex-direction:column; align-items:center; gap:3px;
+   position:relative; cursor:pointer;
+ }
+ .tab-btn .tab-icon{font-size:17px; line-height:1; transition:transform 0.2s ease;}
+ .tab-btn.active{
+   color:var(--spark-2);
+   background:linear-gradient(180deg, rgba(255,90,31,0.22) 0%, rgba(255,176,32,0.08) 100%);
+   box-shadow:inset 0 1px 0 rgba(255,176,32,0.28);
+ }
+ .tab-btn.active .tab-icon{transform:translateY(-1px) scale(1.06);}
+ .nav-badge{
+   position:absolute; top:3px; right:14%;
+   background:linear-gradient(135deg, #ff4d4d, #ff7b47); color:#fff; font-size:9.5px; font-weight:800;
+   padding:1px 5px; border-radius:999px; min-width:17px; text-align:center;
+   box-shadow:0 3px 10px rgba(255,77,77,0.45);
+ }
+
+ main{max-width:560px; margin:0 auto; padding:16px 15px;}
+ .view{display:none; animation:fadeView 0.22s ease;}
+ .view.active{display:block;}
+ @keyframes fadeView{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+ .install-banner{
+   display:none; background:var(--grad-cool);
+   border:1px solid rgba(255,138,31,0.35); border-radius:18px;
+   padding:13px 15px; margin-bottom:14px;
+   box-shadow:0 10px 24px rgba(0,0,0,0.32);
+ }
+ .install-banner.show{display:block;}
+ .install-banner-top{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+ .install-banner h3{font-size:13px; font-weight:800; color:var(--spark-2);}
+ .install-banner p{font-size:11.5px; color:var(--paper); margin-top:4px; line-height:1.45; opacity:0.92;}
+
+ .form-section{
+   background:var(--graphite);
+   backdrop-filter:blur(14px);
+   border:1px solid var(--line);
+   border-radius:20px;
+   padding:17px 15px; margin-bottom:14px; box-shadow:var(--shadow);
+   position:relative; overflow:visible;
+ }
+ .form-section-head{
+   display:flex; align-items:center; gap:10px; margin-bottom:14px;
+   padding-bottom:11px; border-bottom:1px solid var(--line);
+ }
+ .form-section-head .fs-icon{
+   width:31px; height:31px; border-radius:10px;
+   background:linear-gradient(135deg, rgba(255,90,31,0.22), rgba(255,176,32,0.10));
+   border:1px solid rgba(255,176,32,0.24);
+   display:flex; align-items:center; justify-content:center; font-size:14.5px; flex-shrink:0;
+ }
+ .form-section-head h2{
+   font-size:12.5px; font-weight:800; letter-spacing:0.04em; text-transform:uppercase; color:var(--paper);
+ }
+ .form-section .field:last-child{margin-bottom:0;}
+
+ .field{margin-bottom:13px; position:relative;}
+ .field label{display:block; font-size:12px; color:var(--steel); margin-bottom:6px; font-weight:600;}
+ .field input, .field textarea, .field select{
+   width:100%; background:rgba(10, 13, 19, 0.85); border:1.5px solid var(--line); color:var(--paper);
+   padding:12px 13px; border-radius:13px; font-size:14px; font-family:inherit;
+   transition:border-color 0.2s, box-shadow 0.2s, background 0.2s;
+ }
+ .field input:focus, .field textarea:focus, .field select:focus{
+   outline:none; border-color:var(--spark-2); background:rgba(13, 17, 25, 0.98);
+   box-shadow:0 0 0 3px rgba(255,138,31,0.18);
+ }
+ .field textarea{resize:vertical; min-height:80px;}
+ .req{color:var(--spark-2);}
+
+ .visit-type-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;}
+ .vtype-btn{
+   background:rgba(10, 13, 19, 0.78); border:1.5px solid var(--line); color:var(--steel);
+   border-radius:13px; padding:10px 6px; text-align:center; font-size:11.5px; font-weight:700;
+   cursor:pointer; user-select:none; transition:all 0.16s ease;
+ }
+ .vtype-btn span{display:block; font-size:10px; font-weight:500; opacity:0.78; margin-top:2px;}
+ .vtype-btn.active{
+   background:linear-gradient(135deg, rgba(255,90,31,0.22), rgba(255,176,32,0.12));
+   border-color:var(--spark-2); color:var(--spark-2);
+   box-shadow:0 4px 14px rgba(255,90,31,0.18);
+ }
+
+ .history-banner{
+   display:none; margin-top:9px;
+   background:linear-gradient(135deg, rgba(56,189,248,0.15), rgba(167,139,250,0.12));
+   border:1px solid rgba(56,189,248,0.38); border-radius:14px; padding:11px 13px;
+   font-size:12px; line-height:1.45;
+ }
+ .history-banner.show{display:block;}
+ .history-banner-title{font-weight:800; color:#7dd3fc; font-size:12.5px; margin-bottom:4px; display:flex; align-items:center; justify-content:space-between; gap:8px;}
+ .history-banner-meta{color:var(--paper); opacity:0.92; font-size:11.5px;}
+ .history-banner-note{color:var(--steel); font-size:11px; margin-top:4px; font-style:italic;}
+ .history-apply-btn{
+   margin-top:8px; background:rgba(56,189,248,0.2); border:1px solid rgba(56,189,248,0.45);
+   color:#bae6fd; padding:6px 11px; border-radius:9px; font-size:11px; font-weight:700; cursor:pointer;
+ }
+
+ .suggest-box{
+   position:absolute; top:100%; left:0; right:0; z-index:25;
+   background:#171f2e; border:1.5px solid rgba(255,176,32,0.35); border-top:none;
+   border-radius:0 0 14px 14px; max-height:260px; overflow-y:auto;
+   display:none; box-shadow:0 18px 36px rgba(0,0,0,0.65);
+ }
+ .suggest-box.show{display:block;}
+ .suggest-header{
+   padding:7px 13px; font-size:10px; font-weight:800; text-transform:uppercase;
+   letter-spacing:0.05em; color:var(--spark-2); background:rgba(10,13,19,0.88);
+   border-bottom:1px solid var(--line);
+ }
+ .suggest-item{padding:10px 13px; font-size:12.5px; color:var(--paper); border-bottom:1px solid var(--line); cursor:pointer;}
+ .suggest-item:last-child{border-bottom:none;}
+ .suggest-item:hover, .suggest-item:active{background:rgba(255,138,31,0.18);}
+ .suggest-title{font-weight:700; color:var(--paper); font-size:12.5px;}
+ .suggest-sub{font-size:11px; color:var(--steel); margin-top:2px; line-height:1.35;}
+
+ .chip-group{display:flex; flex-wrap:wrap; gap:6px;}
+ .chip{
+   padding:7.5px 12px; border:1.5px solid var(--line); border-radius:999px; font-size:12px;
+   color:var(--steel); background:rgba(10, 13, 19, 0.72); font-weight:600; user-select:none; cursor:pointer;
+   transition:all 0.16s ease;
+ }
+ .chip:hover{border-color:rgba(255,176,32,0.38); color:var(--paper);}
+ .chip.selected{
+   background:var(--grad); border-color:transparent; color:#0b0e14;
+   box-shadow:0 5px 15px rgba(255,90,31,0.32); font-weight:700;
+ }
+
+ .prio-group{display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;}
+ .prio-btn{
+   padding:10px 6px; border:1.5px solid var(--line); border-radius:13px;
+   background:rgba(10, 13, 19, 0.75); color:var(--steel); font-size:12px; font-weight:700;
+   text-align:center; cursor:pointer; user-select:none; transition:all 0.16s ease;
+ }
+ .prio-btn.active[data-prio="Hot"]{border-color:var(--hot); background:rgba(255,77,77,0.18); color:#ff8c8c; box-shadow:0 4px 14px rgba(255,77,77,0.2);}
+ .prio-btn.active[data-prio="Warm"]{border-color:var(--warm); background:rgba(255,176,32,0.18); color:#ffd67d; box-shadow:0 4px 14px rgba(255,176,32,0.18);}
+ .prio-btn.active[data-prio="Cold"]{border-color:var(--cold); background:rgba(56,189,248,0.18); color:#9be0ff; box-shadow:0 4px 14px rgba(56,189,248,0.18);}
+
+ .inline-tools{display:flex; gap:7px; margin-top:8px; flex-wrap:wrap;}
+ .mini-btn{
+   flex:1; min-width:115px; background:var(--graphite-2); border:1px solid rgba(255,255,255,0.11);
+   color:var(--paper); padding:9px 10px; border-radius:11px; font-size:11.5px; font-weight:700;
+   cursor:pointer; text-align:center; text-decoration:none; display:inline-block;
+   transition:all 0.16s ease;
+ }
+ .mini-btn:hover{border-color:rgba(255,176,32,0.45); transform:translateY(-1px);}
+ .mini-btn.rec{border-color:rgba(255,77,77,0.45); color:#ff9696;}
+ .mini-btn.rec.recording{background:rgba(255,77,77,0.24); border-color:var(--hot); color:#fff; animation:pulse 1.2s infinite;}
+ .mini-btn.ai{
+   background:linear-gradient(135deg, rgba(255,90,31,0.20), rgba(255,176,32,0.14));
+   border-color:rgba(255,176,32,0.52); color:var(--spark-2);
+ }
+ @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.65;}}
+
+ .maps-preview{
+   margin-top:8px; background:rgba(10, 13, 19, 0.92); border:1px solid rgba(255,176,32,0.28);
+   border-radius:14px; padding:10px 12px; font-size:12px; display:none;
+   box-shadow:0 10px 24px rgba(0,0,0,0.4);
+ }
+ .maps-preview.show{display:block;}
+ .maps-option{padding:8px 8px; border-bottom:1px solid var(--line); cursor:pointer; color:var(--paper); border-radius:9px;}
+ .maps-option:hover, .maps-option:active{background:rgba(255,138,31,0.16);}
+ .maps-option:last-child{border-bottom:none;}
+ .maps-opt-name{font-weight:700; color:var(--paper); font-size:12.5px;}
+ .maps-opt-addr{font-size:11px; color:var(--steel); margin-top:2px; line-height:1.38;}
+ .maps-opt-tag{display:inline-block; font-size:9.5px; font-weight:700; color:var(--spark-2); background:rgba(255,176,32,0.15); padding:2px 7px; border-radius:6px; margin-top:4px;}
+
+ .transcript-box{
+   margin-top:8px; background:rgba(10, 13, 19, 0.85); border:1px dashed rgba(255,176,32,0.35);
+   border-radius:12px; padding:10px 12px; font-size:12px; color:var(--steel);
+   display:none; line-height:1.5;
+ }
+ .transcript-box.show{display:block;}
+
+ .btn-primary{
+   width:100%; background:var(--grad); color:#0b0e14; border:none;
+   padding:15px; border-radius:16px; font-size:14.5px; font-weight:800;
+   margin-top:6px; box-shadow:0 10px 26px rgba(255,90,31,0.38); cursor:pointer;
+   transition:transform 0.15s ease;
+ }
+ .btn-primary:active{transform:scale(0.99);}
+ .btn-secondary{
+   width:100%; background:var(--graphite); color:var(--paper); border:1.5px solid var(--line);
+   padding:12.5px; border-radius:14px; font-size:13px; font-weight:700; margin-top:9px; cursor:pointer;
+ }
+ .btn-secondary:hover{border-color:rgba(255,176,32,0.4); background:rgba(29,38,54,0.92);}
+
+ .stat-row{display:grid; grid-template-columns:repeat(4, 1fr); gap:7px; margin-bottom:13px;}
+ .stat{
+   background:var(--graphite); border:1px solid var(--line); border-radius:15px;
+   padding:12px 5px; text-align:center; box-shadow:var(--shadow);
+ }
+ .stat-num{font-size:19px; font-weight:800; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;}
+ .stat-label{font-size:9px; color:var(--steel); margin-top:3px; text-transform:uppercase; font-weight:700; letter-spacing:0.03em;}
+
+ .filter-row{display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:11px;}
+ .filter-pill{
+   background:var(--graphite); border:1px solid var(--line); color:var(--steel);
+   padding:7px 12px; border-radius:999px; font-size:11px; font-weight:700; white-space:nowrap; cursor:pointer;
+ }
+ .filter-pill.active{background:var(--grad); border-color:transparent; color:#0b0e14; box-shadow:0 4px 12px rgba(255,90,31,0.3);}
+
+ .search-bar{margin-bottom:11px;}
+ .search-bar input{
+   width:100%; background:var(--graphite); border:1.5px solid var(--line); color:var(--paper);
+   padding:12px 14px; border-radius:13px; font-size:13.5px;
+ }
+ .search-bar input:focus{outline:none; border-color:var(--spark-2);}
+
+ /* Pipeline Stage Cards */
+ .pipe-summary-card{
+   background:var(--grad-cool); border:1px solid rgba(255,138,31,0.32);
+   border-radius:18px; padding:14px 15px; margin-bottom:13px;
+ }
+ .pipe-summary-top{display:flex; justify-content:space-between; align-items:center; gap:8px;}
+ .pipe-val{font-size:18px; font-weight:800; color:var(--spark-2); margin-top:3px;}
+ .stage-bar-item{
+   background:var(--graphite); border:1px solid var(--line); border-radius:15px;
+   padding:12px 14px; margin-bottom:9px; cursor:pointer; transition:border-color 0.16s ease;
+ }
+ .stage-bar-item.active{border-color:var(--spark-2); background:rgba(255,138,31,0.09);}
+ .stage-bar-top{display:flex; justify-content:space-between; align-items:center; font-size:12.5px; font-weight:700; margin-bottom:6px;}
+ .stage-progress{height:6px; background:rgba(255,255,255,0.08); border-radius:999px; overflow:hidden;}
+ .stage-progress-fill{height:100%; background:var(--grad); border-radius:999px;}
+
+ .card{
+   background:var(--graphite); border:1px solid var(--line); border-radius:18px;
+   padding:15px; margin-bottom:11px; box-shadow:var(--shadow);
+ }
+ .card:hover{border-color:rgba(255,176,32,0.28);}
+ .card-top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:7px; gap:8px;}
+ .card-identity{display:flex; align-items:flex-start; gap:10px; min-width:0;}
+ .card-avatar{
+   width:36px; height:36px; border-radius:11px; background:var(--grad); color:#0b0e14;
+   display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; flex-shrink:0;
+ }
+ .card-company{font-size:14px; font-weight:800; line-height:1.3;}
+ .card-sub{font-size:11px; color:var(--steel); margin-top:2px;}
+ .badge-group{display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;}
+ .badge-prio{font-size:10px; font-weight:800; padding:3.5px 9px; border-radius:8px; white-space:nowrap;}
+ .badge-Hot{background:rgba(255,77,77,0.18); color:#ff8c8c; border:1px solid rgba(255,77,77,0.35);}
+ .badge-Warm{background:rgba(255,176,32,0.18); color:#ffd67d; border:1px solid rgba(255,176,32,0.35);}
+ .badge-Cold{background:rgba(56,189,248,0.18); color:#9be0ff; border:1px solid rgba(56,189,248,0.35);}
+ .badge-vtype{font-size:9.5px; font-weight:700; padding:2.5px 8px; border-radius:6px; background:rgba(167,139,250,0.16); color:#c4b5fd; border:1px solid rgba(167,139,250,0.3);}
+
+ .card-row{font-size:12.5px; color:var(--steel); margin-top:4px; line-height:1.48; padding-left:46px;}
+ .card-row b{color:var(--paper);}
+ .card-tags{display:flex; gap:5px; flex-wrap:wrap; margin-top:8px; padding-left:46px;}
+ .card-tag{font-size:10px; background:rgba(255,176,32,0.11); border:1px solid rgba(255,176,32,0.22); color:var(--spark-2); padding:3.5px 8px; border-radius:7px; font-weight:700;}
+ .stage-select-inline{
+   margin-top:8px; margin-left:46px; width:calc(100% - 46px);
+   background:rgba(10, 13, 19, 0.85); border:1px solid rgba(255,176,32,0.3);
+   color:var(--spark-2); padding:7px 10px; border-radius:10px; font-size:11.5px; font-weight:700;
+ }
+ .card-actions{display:flex; gap:6px; margin-top:11px; padding-left:46px; flex-wrap:wrap;}
+ .card-actions button, .card-actions a{
+   flex:1; min-width:68px; background:var(--graphite-2); border:1px solid var(--line); color:var(--paper);
+   padding:8.5px 7px; border-radius:10px; font-size:11px; font-weight:700; text-align:center;
+   text-decoration:none; cursor:pointer;
+ }
+ .card-actions .wa-btn{background:rgba(47,213,138,0.16); border-color:rgba(47,213,138,0.4); color:#6ef0b4;}
+ .card-actions .visit-btn{background:rgba(56,189,248,0.16); border-color:rgba(56,189,248,0.4); color:#7dd3fc;}
+ .card-actions .del{color:#ff8585;}
+
+ .empty{text-align:center; color:var(--steel); font-size:12.5px; padding:40px 16px;}
+ .empty .empty-icon{font-size:30px; margin-bottom:9px; opacity:0.65;}
+
+ .toast{
+   position:fixed; bottom:92px; left:50%; transform:translateX(-50%);
+   background:var(--ok); color:#071710; padding:11px 18px; border-radius:13px;
+   font-size:12.5px; font-weight:800; opacity:0; transition:opacity 0.25s;
+   pointer-events:none; z-index:60; box-shadow:0 12px 28px rgba(0,0,0,0.45); text-align:center; max-width:92%;
+ }
+ .toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="header-left">
+      <div class="header-icon"><img src="./icon-192.png" alt="Logo" style="width:100%; height:100%; object-fit:cover; display:block;" onerror="this.style.display='none'; this.parentNode.textContent='⚡';"></div>
+      <div>
+        <h1>Log Kanvasing & Visit</h1>
+        <div class="subtitle">PT Synergis Industrial Utama • CRM Lapangan</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="sync-dot-pill" id="btn-header-sync" title="Sinkronisasi Google Sheets">
+        <span class="sync-dot" id="header-sync-dot"></span>
+        <span id="header-sync-label">Offline</span>
+      </button>
+      <button type="button" class="install-pill" id="btn-header-install">📲 Install</button>
+    </div>
+  </div>
+</header>
+
+<nav class="bottom-nav">
+  <button type="button" class="tab-btn active" data-view="form"><span class="tab-icon">📝</span>Catat</button>
+  <button type="button" class="tab-btn" data-view="followup"><span class="tab-icon">🚀</span>Follow Up<span class="nav-badge" id="badge-fu" style="display:none;">0</span></button>
+  <button type="button" class="tab-btn" data-view="pipeline"><span class="tab-icon">📈</span>Pipeline</button>
+  <button type="button" class="tab-btn" data-view="list"><span class="tab-icon">📊</span>Data & Sync</button>
+</nav>
+
+<main>
+  <div class="install-banner" id="install-banner">
+    <div class="install-banner-top">
+      <h3>📲 Pasang Sebagai Aplikasi di HP</h3>
+      <button type="button" class="install-pill show" id="btn-banner-install">Install Sekarang</button>
+    </div>
+    <p id="install-guide-text">Pasang aplikasi ini di layar utama HP agar punya ikon sendiri, bisa rekam obrolan, cari alamat Maps otomatis, dan langsung terhubung ke Google Sheets <b>Log Kanvasing</b>.</p>
+  </div>
+
+  <!-- TAB 1: CATAT KANVASING / VISIT -->
+  <div class="view active" id="view-form">
+    <div class="form-section">
+      <div class="form-section-head">
+        <div class="fs-icon">🧭</div>
+        <h2>Jenis Aktivitas & Identitas PT</h2>
+      </div>
+
+      <div class="field">
+        <label>Jenis Kunjungan / Aktivitas <span class="req">*</span></label>
+        <div class="visit-type-grid" id="visit-type-grid">
+          <div class="vtype-btn active" data-vtype="Kanvas Baru">🆕 Kanvas Baru<span>Prospek perdana</span></div>
+          <div class="vtype-btn" data-vtype="Visit Ulang">🔄 Visit Ulang<span>Kunjungan lanjutan</span></div>
+          <div class="vtype-btn" data-vtype="Follow Up">📞 Follow Up<span>WA / Telp / Quote</span></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Tanggal Kunjungan <span class="req">*</span></label>
+        <input type="date" id="f-tanggal">
+      </div>
+
+      <div class="field">
+        <label>Nama Perusahaan <span class="req">*</span></label>
+        <input type="text" id="f-perusahaan" autocomplete="off" placeholder="Ketik nama PT / CV (otomatis cek riwayat visit & Maps)...">
+        <div class="suggest-box" id="sg-perusahaan"></div>
+        <div class="history-banner" id="history-banner"></div>
+        <div class="inline-tools">
+          <button type="button" class="mini-btn" id="btn-find-address">🔍 Cari Alamat Otomatis</button>
+          <button type="button" class="mini-btn" id="btn-gps-here">📍 GPS Lokasi Saya</button>
+          <a class="mini-btn ai" id="btn-open-gmaps" href="https://www.google.com/maps" target="_blank" rel="noopener">↗ Google Maps</a>
+        </div>
+        <div class="maps-preview" id="maps-preview"></div>
+      </div>
+
+      <div class="field">
+        <label>Alamat Pabrik / Workshop <span style="font-weight:500; opacity:0.85;">(Bisa tempel langsung link/alamat dari Google Maps)</span></label>
+        <input type="text" id="f-alamat" placeholder="Pilih dari saran di atas, pakai GPS, atau tempel alamat / link Google Maps...">
+      </div>
+
+      <div class="field">
+        <label>Daerah / Kawasan Industri <span class="req">*</span></label>
+        <input type="text" id="f-daerah" autocomplete="off" placeholder="Cth: Bekasi, Cikarang, Tangerang, Jakarta Barat, Karawang">
+        <div class="suggest-box" id="sg-daerah"></div>
+        <div class="chip-group" style="margin-top:8px;" id="daerah-quick">
+          <div class="chip" data-daerah="Bekasi">Bekasi</div>
+          <div class="chip" data-daerah="Cikarang">Cikarang</div>
+          <div class="chip" data-daerah="Karawang">Karawang</div>
+          <div class="chip" data-daerah="Tangerang">Tangerang</div>
+          <div class="chip" data-daerah="Jakarta Barat">Jakarta Barat</div>
+          <div class="chip" data-daerah="Jakarta Timur">Jakarta Timur</div>
+          <div class="chip" data-daerah="Bogor">Bogor</div>
+          <div class="chip" data-daerah="Depok">Depok</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Bidang Usaha</label>
+        <input type="text" id="f-bidang" autocomplete="off" placeholder="Cth: Jasa Laser Cutting, Fabrikasi Sheet Metal, Karoseri">
+        <div class="suggest-box" id="sg-bidang"></div>
+      </div>
+
+      <div class="field">
+        <label>Mesin Eksisting di Workshop <span style="font-weight:500; opacity:0.85;">(Penting untuk pemetaan kompetitor/upgrade)</span></label>
+        <input type="text" id="f-mesin-eksisting" autocomplete="off" placeholder="Cth: Laser Cutting Senfeng, Las MIG, Bending Manual, Belum Ada">
+        <div class="chip-group" style="margin-top:8px;" id="mesin-quick">
+          <div class="chip" data-mesin="Belum Ada Laser">Belum Ada Laser</div>
+          <div class="chip" data-mesin="Laser Cutting Kompetitor">Laser Kompetitor</div>
+          <div class="chip" data-mesin="Las MIG / TIG / MMA">Las MIG/TIG/MMA</div>
+          <div class="chip" data-mesin="Bending / Shearing">Bending/Shearing</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-head">
+        <div class="fs-icon">👤</div>
+        <h2>Kontak Owner & PIC Ditemui</h2>
+      </div>
+
+      <div class="field">
+        <label>Nama Owner / Pengambil Keputusan</label>
+        <input type="text" id="f-owner" autocomplete="off" placeholder="Cth: Pak Zuhair, Pak Hendra">
+        <div class="suggest-box" id="sg-owner"></div>
+      </div>
+
+      <div class="field">
+        <label>Nama yang Ditemui Saat Visit <span class="req">*</span></label>
+        <input type="text" id="f-pic" autocomplete="off" placeholder="Nama lengkap PIC yang ditemui">
+        <div class="suggest-box" id="sg-pic"></div>
+        <div class="inline-tools" style="margin-top:7px;">
+          <button type="button" class="mini-btn" id="btn-same-owner">↳ Sama dengan Nama Owner</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Jabatan</label>
+        <input type="text" id="f-jabatan" placeholder="Owner, Direktur, Purchasing, Production / Engineering">
+        <div class="chip-group" style="margin-top:8px;" id="jabatan-quick">
+          <div class="chip" data-jab="Owner">Owner</div>
+          <div class="chip" data-jab="Direktur">Direktur</div>
+          <div class="chip" data-jab="Purchasing">Purchasing</div>
+          <div class="chip" data-jab="Production / Engineering">Engineering</div>
+          <div class="chip" data-jab="Manager">Manager</div>
+          <div class="chip" data-jab="Admin / Staff">Admin / Staff</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>No. WhatsApp <span class="req">*</span></label>
+        <input type="tel" id="f-wa" placeholder="0812xxxxxxxx">
+      </div>
+
+      <div class="field">
+        <label>Email Perusahaan</label>
+        <input type="email" id="f-email" placeholder="nama@perusahaan.co.id">
+      </div>
+
+      <div class="field">
+        <label>PIC Sales</label>
+        <input type="text" id="f-sales-pic" autocomplete="off" placeholder="Sholih Abdulloh">
+        <div class="chip-group" style="margin-top:8px;" id="sales-quick">
+          <div class="chip" data-sales="Sholih Abdulloh">Sholih Abdulloh</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-head">
+        <div class="fs-icon">🎯</div>
+        <h2>Minat Mesin, Pipeline & Rekam Obrolan</h2>
+      </div>
+
+      <div class="field">
+        <label>Minat Produk / Solusi Mesin</label>
+        <div class="chip-group" id="chip-produk">
+          <div class="chip" data-val="Bodor Sheet Laser (Plate)">Bodor Sheet Laser (Plate)</div>
+          <div class="chip" data-val="Bodor Tube Laser (Pipa/Profil)">Bodor Tube Laser (Pipa)</div>
+          <div class="chip" data-val="Bodor Serie U (H-Beam/WF)">Bodor Serie U (H-Beam)</div>
+          <div class="chip" data-val="Megmeet Laser Welding (LUX)">Megmeet Laser Welding LUX</div>
+          <div class="chip" data-val="Megmeet MIG/MAG (Dex2 M)">Megmeet MIG/MAG Dex2</div>
+          <div class="chip" data-val="Megmeet Multi-Process (Ehave II)">Megmeet Ehave II</div>
+          <div class="chip" data-val="Megmeet MMA/TIG/SAW">Megmeet MMA/TIG/SAW</div>
+          <div class="chip" data-val="Cobot Welding & Robotic">Cobot Welding</div>
+          <div class="chip" data-val="Bending NC/CNC & Shearing">Bending NC/CNC</div>
+          <div class="chip" data-val="Sparepart & Service">Sparepart & Service</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Kualifikasi Lead</label>
+        <div class="prio-group" id="prio-group">
+          <div class="prio-btn" data-prio="Hot">🔥 Hot</div>
+          <div class="prio-btn active" data-prio="Warm">☀️ Warm</div>
+          <div class="prio-btn" data-prio="Cold">❄️ Cold</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Stage CRM Pipeline</label>
+        <select id="f-stage">
+          <option value="1. Baru / Belum Follow-Up">1. Baru / Belum Follow-Up</option>
+          <option value="2. Sudah Dihubungi">2. Sudah Dihubungi</option>
+          <option value="3. Penawaran / Quotation">3. Penawaran / Quotation</option>
+          <option value="4. Negosiasi / Demo">4. Negosiasi / Demo</option>
+          <option value="5. Won / Closing">5. Won / Closing</option>
+          <option value="6. Lost / Ditunda">6. Lost / Ditunda</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Estimasi Nilai Deal (Rp - Opsional)</label>
+        <input type="number" id="f-nilai" placeholder="Cth: 850000000">
+      </div>
+
+      <div class="field">
+        <label>Jadwal Follow-Up Berikutnya <span style="font-weight:500; opacity:0.85;">(Otomatis menyesuaikan Hot/Warm/Cold, bisa diedit)</span></label>
+        <input type="date" id="f-jadwal-fu">
+      </div>
+
+      <div class="field">
+        <label>Rekam Obrolan Sales & Hasil Kunjungan</label>
+        <div class="inline-tools" style="margin-top:0; margin-bottom:8px;">
+          <button type="button" class="mini-btn rec" id="btn-record">🎙️ Rekam Obrolan</button>
+          <button type="button" class="mini-btn" id="btn-edit-transcript">✏️ Koreksi Rekaman</button>
+          <button type="button" class="mini-btn ai" id="btn-summarize">✨ Ringkas Otomatis</button>
+        </div>
+        <div class="transcript-box" id="transcript-box"></div>
+        <div id="transcript-editor-wrap" style="display:none; margin-top:8px; background:var(--charcoal); border:1px solid rgba(255,176,32,0.45); border-radius:12px; padding:10px 12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <span style="font-size:11px; font-weight:800; color:var(--spark-2);">✏️ Koreksi Hasil Rekaman Suara</span>
+            <button type="button" id="btn-close-transcript-edit" style="background:var(--graphite-2); color:var(--steel); border:1px solid var(--line); border-radius:7px; padding:3px 8px; font-size:10.5px; font-weight:700; cursor:pointer;">Tutup</button>
+          </div>
+          <textarea id="f-transkrip-edit" style="min-height:80px; margin-bottom:8px; font-size:12.5px;" placeholder="Perbaiki kata yang keliru terdengar saat rekam suara..."></textarea>
+          <div class="inline-tools" style="margin-top:0;">
+            <button type="button" class="mini-btn" id="btn-save-transcript-only">💾 Simpan Teks Saja</button>
+            <button type="button" class="mini-btn ai" id="btn-apply-transcript-resummarize">🔄 Simpan & Ringkas</button>
+          </div>
+        </div>
+        <textarea id="f-catatan" placeholder="Ketik hasil obrolan visit/kanvas atau gunakan tombol Rekam Obrolan lalu Ringkas Otomatis..."></textarea>
+      </div>
+    </div>
+
+    <button type="button" class="btn-primary" id="btn-save">Simpan & Kirim ke Google Sheets</button>
+    <button type="button" class="btn-secondary" id="btn-cancel-edit" style="display:none;">Batal Edit</button>
+  </div>
+
+  <!-- TAB 2: FOLLOW UP OTOMATIS (WA & EMAIL) -->
+  <div class="view" id="view-followup">
+    <div class="filter-row" id="fu-filters">
+      <div class="filter-pill active" data-fu="pending">⏳ Perlu Follow-Up</div>
+      <div class="filter-pill" data-fu="due">📅 Jatuh Tempo Hari Ini</div>
+      <div class="filter-pill" data-fu="Hot">🔥 Hot Leads</div>
+      <div class="filter-pill" data-fu="revisit">🔄 Siap Visit Ulang</div>
+      <div class="filter-pill" data-fu="done">✅ Sudah Follow-Up</div>
+    </div>
+    <div id="followup-container"></div>
+  </div>
+
+  <!-- TAB 3: CRM PIPELINE -->
+  <div class="view" id="view-pipeline">
+    <div class="pipe-summary-card">
+      <div class="pipe-summary-top">
+        <div>
+          <div style="font-size:11px; color:var(--steel); font-weight:700; text-transform:uppercase;">Total Nilai Pipeline Aktif</div>
+          <div class="pipe-val" id="pipe-total-value">Rp0</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11px; color:var(--steel); font-weight:700;">Prospek Aktif</div>
+          <div style="font-size:17px; font-weight:800; color:var(--paper);" id="pipe-active-count">0 PT</div>
+        </div>
+      </div>
+    </div>
+    <div id="pipeline-stages-container"></div>
+    <div style="font-size:11.5px; font-weight:800; color:var(--spark-2); text-transform:uppercase; letter-spacing:0.04em; margin:14px 0 9px;" id="pipeline-list-title">Daftar Prospek pada Tahap Terpilih</div>
+    <div id="pipeline-records-container"></div>
+  </div>
+
+  <!-- TAB 4: DATA & SYNC GOOGLE SHEETS -->
+  <div class="view" id="view-list">
+    <div class="stat-row">
+      <div class="stat"><div class="stat-num" id="stat-total">0</div><div class="stat-label">Total</div></div>
+      <div class="stat"><div class="stat-num" id="stat-kanvas">0</div><div class="stat-label">Kanvas Baru</div></div>
+      <div class="stat"><div class="stat-num" id="stat-visit">0</div><div class="stat-label">Visit Ulang</div></div>
+      <div class="stat"><div class="stat-num" id="stat-hot">0</div><div class="stat-label">Hot</div></div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-head">
+        <div class="fs-icon">🔗</div>
+        <h2>Koneksi Google Sheets "Log Kanvasing"</h2>
+        <span id="sync-status" style="margin-left:auto; font-size:10px; font-weight:700; padding:4px 9px; border-radius:7px; background:var(--charcoal); color:var(--steel);">Belum Tersambung</span>
+      </div>
+      <div class="field">
+        <label>URL Web App Google Apps Script</label>
+        <input type="text" id="sync-url-input" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+      <button type="button" class="btn-secondary" id="btn-save-sync" style="margin-top:0;">Simpan Koneksi Sheets</button>
+      <button type="button" class="btn-secondary" id="btn-pull-sync">⬇ Tarik & Gabungkan Data dari Sheets (297+ Data)</button>
+      <a class="btn-secondary" href="https://docs.google.com/spreadsheets/d/1MLofq3oLkR0iS2WeM6PyOID5SkxH6KGPjblJyRhFV_g/edit" target="_blank" rel="noopener" style="display:block; text-align:center; text-decoration:none;">📊 Buka Spreadsheet "Log Kanvasing"</a>
+    </div>
+
+    <div class="filter-row" id="list-type-filters">
+      <div class="filter-pill active" data-ltype="all">Semua</div>
+      <div class="filter-pill" data-ltype="Kanvas Baru">🆕 Kanvas Baru</div>
+      <div class="filter-pill" data-ltype="Visit Ulang">🔄 Visit Ulang</div>
+      <div class="filter-pill" data-ltype="Follow Up">📞 Follow Up</div>
+      <div class="filter-pill" data-ltype="Hot">🔥 Hot</div>
+    </div>
+
+    <div class="search-bar">
+      <input type="text" id="search-input" placeholder="Cari perusahaan, daerah, owner, PIC, mesin, atau catatan...">
+    </div>
+    <div id="list-container"></div>
+    <button type="button" class="btn-secondary" id="btn-export">⬇ Export Backup Excel (.xlsx)</button>
+  </div>
+</main>
+
+<div class="toast" id="toast">Tersimpan!</div>
+
+<script>
+const STORAGE_KEY = 'kanvasing_siu_v2:records';
+const LEGACY_STORAGE_KEY = 'canvassing:records';
+const SYNC_URL_KEY = 'kanvasing_siu_v2:sheetsUrl';
+const LEGACY_SYNC_KEY = 'canvassing:sheetsUrl';
+
+let records = [];
+let editingId = null;
+let selectedVisitType = 'Kanvas Baru';
+let selectedProduk = [];
+let selectedPrio = 'Warm';
+let jadwalFuManualOverride = false;
+let currentMapsLink = '';
+let fuFilter = 'pending';
+let listTypeFilter = 'all';
+let selectedPipelineStage = 'ALL';
+
+const $ = id => document.getElementById(id);
+
+function todayStr() {
+  const now = new Date();
+  const offset = now.getTimezoneOffset() * 60000;
+  return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+}
+
+function addDaysStr(baseDateStr, days) {
+  const d = baseDateStr ? new Date(baseDateStr + 'T00:00:00') : new Date();
+  d.setDate(d.getDate() + days);
+  const offset = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - offset).toISOString().slice(0, 10);
+}
+
+function formatDateID(str) {
+  if (!str) return '-';
+  const parts = String(str).slice(0, 10).split('-');
+  if (parts.length !== 3) return str;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+function formatRupiah(num) {
+  const n = Number(num) || 0;
+  return 'Rp' + n.toLocaleString('id-ID');
+}
+
+function getDefaultJadwalFollowUp(prio, tanggalStr) {
+  const base = tanggalStr || todayStr();
+  if (prio === 'Hot') return addDaysStr(base, 1);
+  if (prio === 'Cold') return addDaysStr(base, 14);
+  return addDaysStr(base, 4);
+}
+
+function syncJadwalFollowUpAuto(force = false) {
+  if (jadwalFuManualOverride && !force) return;
+  $('f-jadwal-fu').value = getDefaultJadwalFollowUp(selectedPrio, $('f-tanggal').value);
+}
+
+// ---------- PWA Install Prompt ----------
+let deferredPrompt = null;
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!isStandalone) {
+    $('btn-header-install').classList.add('show');
+    $('install-banner').classList.add('show');
+  }
+});
+
+async function triggerInstall() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      $('btn-header-install').classList.remove('show');
+      $('install-banner').classList.remove('show');
+      showToast('Aplikasi Kanvasing SIU berhasil di-install di HP!');
+    }
+    deferredPrompt = null;
+  } else {
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    if (isIOS) {
+      alert('Cara Install di iPhone (Safari):\n1. Ketuk ikon Bagikan (Share) di bawah layar.\n2. Pilih "Tambahkan ke Layar Utama" (Add to Home Screen).\n3. Ketuk "Tambah".');
+    } else {
+      alert('Cara Install di Android (Chrome):\n1. Buka halaman ini di Google Chrome.\n2. Ketuk ikon titik tiga (⋮) di pojok kanan atas.\n3. Pilih "Instal aplikasi" atau "Tambahkan ke layar utama".');
+    }
+  }
+}
+
+$('btn-header-install').addEventListener('click', triggerInstall);
+$('btn-banner-install').addEventListener('click', triggerInstall);
+$('btn-header-sync').addEventListener('click', () => switchTab('list'));
+
+if (!isStandalone) {
+  $('install-banner').classList.add('show');
+}
+
+// ---------- Jenis Kunjungan ----------
+function setVisitType(vtype) {
+  selectedVisitType = vtype;
+  document.querySelectorAll('#visit-type-grid .vtype-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.vtype === vtype);
+  });
+}
+
+document.querySelectorAll('#visit-type-grid .vtype-btn').forEach(btn => {
+  btn.addEventListener('click', () => setVisitType(btn.dataset.vtype));
+});
+
+$('f-tanggal').addEventListener('change', () => syncJadwalFollowUpAuto(false));
+
+// ---------- Geo Bias & Google Maps Helper ----------
+let userGeoBias = { lat: -6.2088, lon: 106.8456, ready: false };
+function detectUserGeoBias() {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(
+    (pos) => { userGeoBias = { lat: pos.coords.latitude, lon: pos.coords.longitude, ready: true }; },
+    () => {},
+    { enableHighAccuracy: false, timeout: 4000, maximumAge: 600000 }
+  );
+}
+detectUserGeoBias();
+
+function buildExactGoogleMapsUrl(comp, alamat, daerah) {
+  const cleanComp = (comp || '').trim();
+  const cleanAddr = (alamat || '').trim();
+  const cleanDaerah = (daerah || '').trim();
+  const parts = [];
+  if (cleanComp) parts.push(cleanComp);
+  if (cleanAddr && !cleanAddr.toLowerCase().includes(cleanComp.toLowerCase())) parts.push(cleanAddr);
+  else if (cleanDaerah && !cleanComp.toLowerCase().includes(cleanDaerah.toLowerCase())) parts.push(cleanDaerah);
+  if (!parts.length && cleanDaerah) parts.push(cleanDaerah);
+  if (!parts.length) parts.push('Kawasan Industri Jababeka Bekasi');
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(parts.join(', '))}`;
+}
+
+function updateMapsButton() {
+  const comp = $('f-perusahaan').value.trim();
+  const alamat = $('f-alamat').value.trim();
+  const daerah = $('f-daerah').value.trim();
+  if (!currentMapsLink || !currentMapsLink.includes('maps.app.goo.gl')) {
+    currentMapsLink = buildExactGoogleMapsUrl(comp, alamat, daerah);
+  }
+  $('btn-open-gmaps').href = currentMapsLink;
+}
+
+const CITY_AND_AREA_RULES = [
+  { rx: /\b(?:jababeka|mm\s*2100|ejip|hyundai|delta\s*silicon|lippo\s*cikarang|cikarang)\b/i, label: 'Cikarang' },
+  { rx: /\b(?:kiic|suryacipta|kim\b|karawang)\b/i, label: 'Karawang' },
+  { rx: /\b(?:pulogadung|cakung|sunter|kelapa\s*gading|tanjung\s*priok|pluit|penjaringan|jakarta\s*utara)\b/i, label: 'Jakarta Utara' },
+  { rx: /\b(?:daan\s*mogot|kalideres|cengkareng|kapuk|jakarta\s*barat)\b/i, label: 'Jakarta Barat' },
+  { rx: /\b(?:jakarta\s*timur)\b/i, label: 'Jakarta Timur' },
+  { rx: /\b(?:jakarta\s*selatan)\b/i, label: 'Jakarta Selatan' },
+  { rx: /\b(?:kemayoran|jakarta\s*pusat)\b/i, label: 'Jakarta Pusat' },
+  { rx: /\b(?:jakarta)\b/i, label: 'Jakarta' },
+  { rx: /\b(?:bantar\s*gebang|tambun|cibitung|bekasi)\b/i, label: 'Bekasi' },
+  { rx: /\b(?:cikupa|balaraja|jatake|bitung|curug|pasar\s*kemis|serpong|bsd|tangerang)\b/i, label: 'Tangerang' },
+  { rx: /\b(?:modern\s*cikande|cikande|serang)\b/i, label: 'Serang' },
+  { rx: /\b(?:krakatau|cilegon)\b/i, label: 'Cilegon' },
+  { rx: /\b(?:cibinong|citeureup|gunung\s*putri|cileungsi|bogor)\b/i, label: 'Bogor' },
+  { rx: /\b(?:cimanggis|depok)\b/i, label: 'Depok' },
+  { rx: /\b(?:rancaekek|padalarang|cimahi|bandung)\b/i, label: 'Bandung' },
+  { rx: /\b(?:bukit\s*indah|purwakarta)\b/i, label: 'Purwakarta' },
+  { rx: /\b(?:cirebon)\b/i, label: 'Cirebon' },
+  { rx: /\b(?:semarang|kendal)\b/i, label: 'Semarang' },
+  { rx: /\b(?:surabaya|rungkut|margomulyo)\b/i, label: 'Surabaya' },
+  { rx: /\b(?:sidoarjo|waru|gedangan)\b/i, label: 'Sidoarjo' },
+  { rx: /\b(?:gresik|driyorejo)\b/i, label: 'Gresik' },
+  { rx: /\b(?:batam)\b/i, label: 'Batam' },
+  { rx: /\b(?:medan)\b/i, label: 'Medan' },
+  { rx: /\b(?:pekanbaru)\b/i, label: 'Pekanbaru' }
+];
+
+function detectCityOrIndustrialZone(text) {
+  const s = (text || '').trim();
+  if (!s) return '';
+  for (const rule of CITY_AND_AREA_RULES) {
+    if (rule.rx.test(s)) return rule.label;
+  }
+  return '';
+}
+
+function parsePastedGoogleMapsText(rawPaste) {
+  const txt = (rawPaste || '').replace(/\r+/g, '\n').trim();
+  if (!txt) return null;
+  const urlMatch = txt.match(/https?:\/\/(?:www\.)?(?:google\.[a-z.]+\/maps|maps\.app\.goo\.gl)[^\s]*/i);
+  let extractedUrl = urlMatch ? urlMatch[0] : '';
+  let extractedName = '';
+  let sourceStr = '';
+
+  if (extractedUrl) {
+    try {
+      const parsedUrl = new URL(extractedUrl);
+      const qParam = parsedUrl.searchParams.get('query') || parsedUrl.searchParams.get('q');
+      if (qParam) sourceStr = decodeURIComponent(qParam);
+      else {
+        const placeMatch = parsedUrl.pathname.match(/\/maps\/place\/([^/]+)/i);
+        if (placeMatch && placeMatch[1]) extractedName = decodeURIComponent(placeMatch[1].replace(/\+/g, ' '));
+      }
+    } catch (e) {}
+  }
+  if (!sourceStr) sourceStr = txt;
+  const lines = sourceStr.split('\n').map(s => s.trim()).filter(Boolean);
+  if (lines.length >= 2 && !/^https?:\/\//i.test(lines[0]) && !/^(?:jl\.?|jalan|kawasan|komplek|blok|rt\b|rw\b)/i.test(lines[0])) {
+    if (!extractedName) extractedName = lines[0];
+    sourceStr = lines.slice(1).join(', ');
+  }
+  sourceStr = sourceStr
+    .replace(/https?:\/\/(?:www\.)?(?:google\.[a-z.]+\/maps|maps\.app\.goo\.gl)[^\s]*/gi, '')
+    .replace(/^(?:alamat|lokasi|address)\s*:\s*/i, '')
+    .replace(/^[A-Z0-9]{4,8}\+[A-Z0-9]{2,6},?\s*/i, '')
+    .replace(/\n+/g, ', ')
+    .replace(/\s*,\s*,/g, ', ')
+    .replace(/^,\s*|\s*,$/g, '')
+    .trim();
+
+  if (!sourceStr && extractedName) sourceStr = extractedName;
+  const foundCity = detectCityOrIndustrialZone(`${sourceStr} ${extractedName}`);
+  return {
+    name: extractedName,
+    alamat: sourceStr,
+    daerah: foundCity,
+    mapsUrl: extractedUrl || buildExactGoogleMapsUrl(extractedName || $('f-perusahaan').value.trim(), sourceStr, foundCity)
+  };
+}
+
+$('f-alamat').addEventListener('paste', (e) => {
+  const pasted = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+  if (!pasted.trim()) return;
+  const parsed = parsePastedGoogleMapsText(pasted);
+  if (parsed && (parsed.alamat || parsed.name)) {
+    e.preventDefault();
+    if (parsed.name && !$('f-perusahaan').value.trim()) $('f-perusahaan').value = parsed.name;
+    if (parsed.alamat) $('f-alamat').value = parsed.alamat;
+    if (parsed.daerah && !$('f-daerah').value.trim()) $('f-daerah').value = parsed.daerah;
+    currentMapsLink = parsed.mapsUrl;
+    $('btn-open-gmaps').href = currentMapsLink;
+    showToast(parsed.daerah ? `Alamat & Daerah (${parsed.daerah}) terisi!` : 'Alamat otomatis terisi!');
+  }
+});
+
+$('f-alamat').addEventListener('input', () => {
+  const detected = detectCityOrIndustrialZone($('f-alamat').value);
+  if (detected && !$('f-daerah').value.trim()) $('f-daerah').value = detected;
+  updateMapsButton();
+});
+
+// ---------- GPS Lokasi Saat Ini ----------
+$('btn-gps-here').addEventListener('click', () => {
+  if (!navigator.geolocation) {
+    showToast('Browser tidak mendukung GPS', true);
+    return;
+  }
+  showToast('Mendeteksi titik lokasi pabrik saat ini...');
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+    const lat = pos.coords.latitude;
+    const lng = pos.coords.longitude;
+    currentMapsLink = `https://www.google.com/maps?q=${lat},${lng}`;
+    $('btn-open-gmaps').href = currentMapsLink;
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`);
+      const data = await res.json();
+      const disp = data.display_name || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      $('f-alamat').value = disp;
+      const city = detectCityOrIndustrialZone(disp);
+      if (city && !$('f-daerah').value.trim()) $('f-daerah').value = city;
+      showToast('📍 Lokasi GPS & link Maps terisi!');
+    } catch (e) {
+      $('f-alamat').value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      showToast('📍 Koordinat GPS tersimpan!');
+    }
+  }, () => {
+    showToast('Gagal deteksi GPS — pastikan izin lokasi aktif', true);
+  }, { enableHighAccuracy: true, timeout: 10000 });
+});
+
+// ---------- Pencarian Alamat Multi-Sumber ----------
+function normalizeQueryText(s) {
+  return (s || '').toLowerCase().replace(/^(pt|cv|ud|pd|fa|tbk)\.?\s+/i, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+async function searchPlacesMultiSource(compRaw, daerahRaw) {
+  const raw = (compRaw || '').trim();
+  if (!raw) return [];
+  const norm = normalizeQueryText(raw);
+  const queries = [...new Set([
+    [raw, daerahRaw].filter(Boolean).join(' '),
+    norm ? [norm, daerahRaw].filter(Boolean).join(' ') : null
+  ].filter(Boolean))];
+  const results = new Map();
+
+  await Promise.all(queries.map(async (q) => {
+    try {
+      const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=10&lat=${userGeoBias.lat}&lon=${userGeoBias.lon}`);
+      const json = await res.json();
+      (json.features || []).forEach(f => {
+        const p = f.properties || {};
+        if (p.countrycode && p.countrycode !== 'ID') return;
+        const name = p.name || raw;
+        const addr = [p.street, p.district || p.suburb, p.city || p.county, p.state].filter(Boolean).join(', ');
+        if (!addr) return;
+        const key = (name + '|' + addr).toLowerCase();
+        if (!results.has(key)) {
+          results.set(key, {
+            name,
+            address: addr,
+            city: detectCityOrIndustrialZone(`${name} ${addr}`) || p.city || p.county || '',
+            source: 'Maps POI'
+          });
+        }
+      });
+    } catch (e) {}
+  }));
+
+  try {
+    const qNom = [raw, daerahRaw, 'Indonesia'].filter(Boolean).join(' ');
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(qNom)}&countrycodes=id&limit=8&addressdetails=1`);
+    const data = await res.json();
+    if (Array.isArray(data)) {
+      data.forEach(item => {
+        const name = item.name || (item.display_name ? item.display_name.split(',')[0] : raw);
+        const addr = item.display_name || '';
+        const key = (name + '|' + addr).toLowerCase();
+        if (!results.has(key) && addr) {
+          results.set(key, {
+            name,
+            address: addr,
+            city: detectCityOrIndustrialZone(`${name} ${addr}`),
+            source: 'Directory'
+          });
+        }
+      });
+    }
+  } catch (e) {}
+
+  return Array.from(results.values()).slice(0, 6);
+}
+
+$('btn-find-address').addEventListener('click', async () => {
+  const comp = $('f-perusahaan').value.trim();
+  const daerah = $('f-daerah').value.trim();
+  if (!comp) { showToast('Ketik nama perusahaan terlebih dahulu', true); return; }
+  updateMapsButton();
+  const box = $('maps-preview');
+  box.innerHTML = `🔍 Mencari alamat "${escapeHtml(comp)}"...`;
+  box.classList.add('show');
+  const places = await searchPlacesMultiSource(comp, daerah);
+  if (places.length) {
+    box._places = places;
+    box.innerHTML = `<div style="font-size:11px; color:var(--spark-2); font-weight:800; margin-bottom:5px;">Ketuk lokasi yang sesuai:</div>` +
+      places.map((p, i) => `
+        <div class="maps-option" data-idx="${i}">
+          <div class="maps-opt-name">📍 ${escapeHtml(p.name)} ${p.city ? '(' + escapeHtml(p.city) + ')' : ''}</div>
+          <div class="maps-opt-addr">${escapeHtml(p.address)}</div>
+          <span class="maps-opt-tag">${escapeHtml(p.source)}</span>
+        </div>
+      `).join('');
+    box.querySelectorAll('.maps-option').forEach(el => {
+      el.addEventListener('click', () => {
+        const p = box._places[Number(el.dataset.idx)];
+        if (!p) return;
+        $('f-alamat').value = p.address;
+        if (p.city && !$('f-daerah').value.trim()) $('f-daerah').value = p.city;
+        currentMapsLink = buildExactGoogleMapsUrl(comp, p.address, p.city || daerah);
+        $('btn-open-gmaps').href = currentMapsLink;
+        box.classList.remove('show');
+        showToast('Alamat & link Maps terisi!');
+      });
+    });
+  } else {
+    box.innerHTML = `Belum ketemu di peta terbuka. Ketuk <a href="${currentMapsLink}" target="_blank" rel="noopener" style="color:var(--spark-2); font-weight:700;">↗ Google Maps</a> lalu tempel alamatnya di kolom Alamat.`;
+  }
+});
+
+// ---------- Deteksi Riwayat Perusahaan (Kanvas Baru vs Visit Ulang Otomatis!) ----------
+function showCompanyHistoryBanner(companyName) {
+  const banner = $('history-banner');
+  const clean = (companyName || '').trim().toLowerCase();
+  if (!clean || clean.length < 3) {
+    banner.classList.remove('show');
+    return;
+  }
+  const matches = records.filter(r => (r.perusahaan || '').trim().toLowerCase() === clean)
+    .sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
+
+  if (!matches.length) {
+    banner.classList.remove('show');
+    return;
+  }
+
+  const last = matches[0];
+  if (!editingId && selectedVisitType === 'Kanvas Baru') {
+    setVisitType('Visit Ulang');
+  }
+  banner.innerHTML = `
+    <div class="history-banner-title">
+      <span>🔄 Pernah Dikunjungi (${matches.length}x tercatat)</span>
+      <span style="font-size:10.5px; color:#bae6fd;">Terakhir: ${formatDateID(last.tanggal)}</span>
+    </div>
+    <div class="history-banner-meta">
+      Owner/PIC: <b>${escapeHtml(last.owner || last.pic || '-')}</b> • WA: <b>${escapeHtml(last.wa || '-')}</b> • Stage: <b>${escapeHtml(last.stage || '-')}</b>
+    </div>
+    ${last.catatan ? `<div class="history-banner-note">"${escapeHtml(last.catatan.slice(0, 130))}${last.catatan.length > 130 ? '...' : ''}"</div>` : ''}
+    <button type="button" class="history-apply-btn" id="btn-fill-from-history">✨ Isi Otomatis Kontak, Alamat & Mesin Eksisting Sebelumnya</button>
+  `;
+  banner.classList.add('show');
+
+  $('btn-fill-from-history').addEventListener('click', () => {
+    if (last.daerah) $('f-daerah').value = last.daerah;
+    if (last.alamat) $('f-alamat').value = last.alamat;
+    if (last.bidang) $('f-bidang').value = last.bidang;
+    if (last.mesinEksisting) $('f-mesin-eksisting').value = last.mesinEksisting;
+    if (last.owner) $('f-owner').value = last.owner;
+    if (last.pic) $('f-pic').value = last.pic;
+    if (last.jabatan) $('f-jabatan').value = last.jabatan;
+    if (last.wa) $('f-wa').value = last.wa;
+    if (last.email) $('f-email').value = last.email;
+    if (last.stage) $('f-stage').value = last.stage;
+    if (last.estimasiNilai) $('f-nilai').value = last.estimasiNilai;
+    if (last.mapsLink) currentMapsLink = last.mapsLink;
+    updateMapsButton();
+    showToast('Data profil customer sebelumnya berhasil dimuat!');
+  });
+}
+
+$('f-perusahaan').addEventListener('input', () => {
+  updateMapsButton();
+  const val = $('f-perusahaan').value.trim();
+  const box = $('sg-perusahaan');
+  showCompanyHistoryBanner(val);
+
+  const uniqueCompanies = [];
+  const seen = new Set();
+  records.forEach(r => {
+    const key = (r.perusahaan || '').trim().toLowerCase();
+    if (key && !seen.has(key)) {
+      seen.add(key);
+      uniqueCompanies.push(r);
+    }
+  });
+
+  const matches = val
+    ? uniqueCompanies.filter(r => r.perusahaan.toLowerCase().includes(val.toLowerCase()))
+    : uniqueCompanies.slice(0, 5);
+
+  if (!matches.length) {
+    box.classList.remove('show');
+    return;
+  }
+
+  box.innerHTML = `<div class="suggest-header">Database Customer Tersimpan (Ketuk untuk Visit Ulang)</div>` +
+    matches.slice(0, 6).map(r => `
+      <div class="suggest-item" data-comp="${escapeAttr(r.perusahaan)}">
+        <div class="suggest-title">🏢 ${escapeHtml(r.perusahaan)} <span style="color:var(--spark-2); font-size:11px;">(${escapeHtml(r.daerah || '-')})</span></div>
+        <div class="suggest-sub">PIC: ${escapeHtml(r.owner || r.pic || '-')} • ${escapeHtml(r.stage || '1. Baru')}</div>
+      </div>
+    `).join('');
+  box.classList.add('show');
+});
+
+$('sg-perusahaan').addEventListener('click', (e) => {
+  const item = e.target.closest('.suggest-item');
+  if (!item || !item.dataset.comp) return;
+  $('f-perusahaan').value = item.dataset.comp;
+  boxHide('sg-perusahaan');
+  showCompanyHistoryBanner(item.dataset.comp);
+  const btn = $('btn-fill-from-history');
+  if (btn) btn.click();
+});
+
+function boxHide(id) { $(id).classList.remove('show'); }
+
+// ---------- Rekam Obrolan & Ringkas Otomatis ----------
+let recognition = null;
+let isRecording = false;
+let committedChunks = [];
+let sessionFinalChunks = [];
+let fullTranscript = '';
+let restartTimer = null;
+
+function rebuildTranscriptText(interim = '') {
+  const allFinal = [...committedChunks, ...sessionFinalChunks].map(s => s.trim()).filter(Boolean);
+  const deduped = [];
+  for (const seg of allFinal) {
+    const prev = deduped[deduped.length - 1];
+    if (!prev || prev.toLowerCase() !== seg.toLowerCase()) deduped.push(seg);
+  }
+  fullTranscript = deduped.join(' ');
+  return (fullTranscript + (interim ? ' ' + interim.trim() : '')).trim();
+}
+
+function renderTranscriptBox(interim = '') {
+  const box = $('transcript-box');
+  const display = (fullTranscript + (interim ? ' ' + interim.trim() : '')).trim();
+  if (!display && !isRecording) {
+    box.classList.remove('show');
+    box.innerHTML = '';
+    return;
+  }
+  box.classList.add('show');
+  box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;"><b style="color:var(--spark-2);">Rekaman Obrolan Tersimpan:</b><span style="font-size:10.5px; color:var(--steel);">${display.split(/\s+/).filter(Boolean).length} kata</span></div><div>${escapeHtml(display || '🎙️ Mendengarkan obrolan...')}</div>`;
+}
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = 'id-ID';
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  recognition.continuous = !isMobile;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+
+  recognition.onresult = (event) => {
+    const currentFinals = [];
+    let interim = '';
+    for (let i = 0; i < event.results.length; i++) {
+      const res = event.results[i];
+      const txt = (res[0] && res[0].transcript ? res[0].transcript : '').trim();
+      if (!txt) continue;
+      if (res.isFinal) currentFinals.push(txt);
+      else interim += (interim ? ' ' : '') + txt;
+    }
+    sessionFinalChunks = currentFinals;
+    rebuildTranscriptText(interim);
+    renderTranscriptBox(interim);
+  };
+
+  recognition.onerror = (e) => {
+    if (e.error === 'not-allowed') {
+      isRecording = false;
+      $('btn-record').classList.remove('recording');
+      $('btn-record').textContent = '🎙️ Rekam Obrolan';
+      showToast('Izin mikrofon ditolak browser', true);
+    }
+  };
+
+  recognition.onend = () => {
+    if (sessionFinalChunks.length) {
+      committedChunks.push(...sessionFinalChunks);
+      sessionFinalChunks = [];
+      rebuildTranscriptText();
+    }
+    if (isRecording) {
+      clearTimeout(restartTimer);
+      restartTimer = setTimeout(() => {
+        if (!isRecording) return;
+        try { recognition.start(); } catch (e) {}
+      }, 180);
+    }
+  };
+}
+
+$('btn-record').addEventListener('click', () => {
+  if (!recognition) {
+    $('transcript-editor-wrap').style.display = 'block';
+    $('f-transkrip-edit').value = fullTranscript || '';
+    showToast('Browser tidak mendukung rekam suara — ketik/tempel catatan di kotak koreksi', true);
+    return;
+  }
+  const btn = $('btn-record');
+  if (!isRecording) {
+    isRecording = true;
+    btn.classList.add('recording');
+    btn.textContent = '⏹ Stop Rekam';
+    $('transcript-box').classList.add('show');
+    if (!fullTranscript) $('transcript-box').textContent = '🎙️ Mendengarkan obrolan sales & customer...';
+    try { recognition.start(); } catch (e) {}
+  } else {
+    isRecording = false;
+    clearTimeout(restartTimer);
+    btn.classList.remove('recording');
+    btn.textContent = '🎙️ Lanjut Rekam';
+    try { recognition.stop(); } catch (e) {}
+    rebuildTranscriptText();
+    renderTranscriptBox();
+    showToast('Rekaman tersimpan — tekan Ringkas Otomatis');
+  }
+});
+
+$('btn-edit-transcript').addEventListener('click', () => {
+  if (isRecording) {
+    isRecording = false;
+    clearTimeout(restartTimer);
+    $('btn-record').classList.remove('recording');
+    $('btn-record').textContent = '🎙️ Lanjut Rekam';
+    try { recognition.stop(); } catch (e) {}
+  }
+  rebuildTranscriptText();
+  $('f-transkrip-edit').value = fullTranscript || $('f-catatan').value.trim();
+  $('transcript-editor-wrap').style.display = 'block';
+  $('f-transkrip-edit').focus();
+});
+
+$('btn-close-transcript-edit').addEventListener('click', () => {
+  $('transcript-editor-wrap').style.display = 'none';
+});
+
+function applyEditedTranscript(reSummarize = false) {
+  const edited = $('f-transkrip-edit').value.replace(/\s+/g, ' ').trim();
+  committedChunks = edited ? [edited] : [];
+  sessionFinalChunks = [];
+  fullTranscript = edited;
+  renderTranscriptBox();
+  $('transcript-editor-wrap').style.display = 'none';
+  if (reSummarize) $('btn-summarize').click();
+  else showToast('Hasil rekaman diperbarui');
+}
+
+$('btn-save-transcript-only').addEventListener('click', () => applyEditedTranscript(false));
+$('btn-apply-transcript-resummarize').addEventListener('click', () => applyEditedTranscript(true));
+
+function parseIndonesianMoneyToNumber(rawText) {
+  const txt = (rawText || '').toLowerCase().replace(/rp\.?/g, ' ');
+  const mMiliar = txt.match(/(\d+(?:[.,]\d+)?)\s*(miliar|milyar|m\b)/i);
+  if (mMiliar) {
+    const val = parseFloat(mMiliar[1].replace(',', '.'));
+    if (!isNaN(val)) return Math.round(val * 1_000_000_000);
+  }
+  const mJuta = txt.match(/(\d+(?:[.,]\d+)?)\s*(juta|jt\b)/i);
+  if (mJuta) {
+    const val = parseFloat(mJuta[1].replace(',', '.'));
+    if (!isNaN(val)) return Math.round(val * 1_000_000);
+  }
+  const mFull = txt.match(/\b([1-9]\d{2}(?:[.,]\d{3}){2,3}|[1-9]\d{7,11})\b/);
+  if (mFull) {
+    const num = Number(mFull[1].replace(/[.,]/g, ''));
+    if (num >= 1_000_000) return num;
+  }
+  return 0;
+}
+
+function normalizeSpokenTechnicalTerms(rawText) {
+  let t = (rawText || '').replace(/\s+/g, ' ').trim();
+  t = t.replace(/\b(\d+(?:[.,]\d+)?)\s*(?:mili|ml|mm)\b/gi, '$1mm');
+  t = t.replace(/\b(?:karbon|carbon)\s+steel\b/gi, 'Carbon Steel');
+  t = t.replace(/\b(?:dex\s*2|dex2)\s*(?:itu\s*(?:sih\s*)?(?:pak\s*)?)?(?:yang\s*)?500\s*(?:mg|mq|emki|em\s*ki)\b/gi, 'Dex2 500MQ');
+  t = t.replace(/\b500\s*(?:mg|mq|emki)\b/gi, '500MQ');
+  t = t.replace(/\bsenfen\b/gi, 'Senfeng');
+  return t;
+}
+
+function extractFieldsFromConversation(raw) {
+  const clean = normalizeSpokenTechnicalTerms(raw);
+  const low = clean.toLowerCase();
+  const extracted = {};
+
+  const compMatch = clean.match(/\b((?:PT|CV|UD|PD|FA)\.?\s+[A-Z0-9][A-Za-z0-9&.'-]+(?:\s+[A-Z0-9][A-Za-z0-9&.'-]+){0,5})/i);
+  if (compMatch) {
+    let compName = compMatch[1].replace(/\s+(?:di|dari|daerah|kawasan|kota|alamat|workshop|pabrik|kantor|bergerak|bidang|untuk|yang|dengan|nomor|no|hp|wa|email|owner|direktur|bapak|pak|ibu|bu)\b.*$/i, '').trim();
+    if (compName.length >= 4) extracted.perusahaan = compName.replace(/\b(pt|cv|ud|pd|fa)\.?\b/i, m => m.toUpperCase().replace('.', ''));
+  }
+
+  const emailMatch = clean.match(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
+  if (emailMatch) extracted.email = emailMatch[1].toLowerCase();
+
+  const phoneCandidates = clean.match(/(?:\+?62|0)\s*8[1-9][0-9\s-]{7,13}/g) || [];
+  for (const cand of phoneCandidates) {
+    const digits = cand.replace(/[^0-9]/g, '');
+    if (digits.length >= 10 && digits.length <= 14) {
+      extracted.wa = digits.startsWith('62') ? '0' + digits.slice(2) : digits;
+      break;
+    }
+  }
+
+  const foundDaerah = detectCityOrIndustrialZone(clean);
+  if (foundDaerah) extracted.daerah = foundDaerah;
+
+  const rolePatterns = [
+    { rx: /\b(owner|pemilik)\b/i, label: 'Owner' },
+    { rx: /\b(direktur|director|ceo|presdir)\b/i, label: 'Direktur' },
+    { rx: /\b(purchasing|procurement|pembelian|buyer)\b/i, label: 'Purchasing' },
+    { rx: /\b(engineering|engineer|produksi|production|teknik|maintenance)\b/i, label: 'Production / Engineering' },
+    { rx: /\b(manager|manajer|gm|general manager)\b/i, label: 'Manager' }
+  ];
+  for (const rp of rolePatterns) {
+    if (rp.rx.test(clean)) { extracted.jabatan = rp.label; break; }
+  }
+
+  const picMatch = clean.match(/(?:owner|pemilik|direktur|purchasing|manager|pic|dengan|ketemu)\s*(?:nya|adalah|:)?\s*(?:bapak|pak|ibu|bu|ko|koh|mas|mba|mbak)?\s*([A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,}){0,2})/i);
+  if (picMatch && picMatch[1]) {
+    extracted.pic = picMatch[1].trim();
+    if (/\b(?:owner|pemilik)\b/i.test(clean)) extracted.owner = extracted.pic;
+  }
+
+  const nilai = parseIndonesianMoneyToNumber(clean);
+  if (nilai > 0) extracted.estimasiNilai = nilai;
+
+  return extracted;
+}
+
+function detectProductsFromText(text) {
+  const low = normalizeSpokenTechnicalTerms(text).toLowerCase();
+  const map = [
+    { prod: 'Bodor Sheet Laser (Plate)', keys: ['sheet laser', 'plate laser', 'laser cutting', 'cutting laser', 'fiber laser', 'a3', 'a6', 'bodor'] },
+    { prod: 'Bodor Tube Laser (Pipa/Profil)', keys: ['tube laser', 'cutting pipa', 'potong pipa', 'k1', 'k2', 'pipa'] },
+    { prod: 'Bodor Serie U (H-Beam/WF)', keys: ['serie u', 'u3000', 'h-beam', 'habeam', 'wf'] },
+    { prod: 'Megmeet Laser Welding (LUX)', keys: ['laser welding', 'las laser', 'lux', 'eco 1500', 'eco1500'] },
+    { prod: 'Megmeet MIG/MAG (Dex2 M)', keys: ['dex2', 'dex 2', '500mq', 'mig/mag', 'mig'] },
+    { prod: 'Megmeet Multi-Process (Ehave II)', keys: ['ehave', 'multi-process'] },
+    { prod: 'Megmeet MMA/TIG/SAW', keys: ['mma', 'tig', 'saw', 'metatig', 'st2'] },
+    { prod: 'Cobot Welding & Robotic', keys: ['cobot', 'robotic', 'robot las'] },
+    { prod: 'Bending NC/CNC & Shearing', keys: ['bending', 'tekuk', 'press brake', 'shearing'] },
+    { prod: 'Sparepart & Service', keys: ['sparepart', 'nozzle', 'lens', 'service', 'servis'] }
+  ];
+  const found = [];
+  for (const item of map) {
+    if (item.keys.some(k => low.includes(k))) found.push(item.prod);
+  }
+  return found;
+}
+
+$('btn-summarize').addEventListener('click', () => {
+  const hasTranscript = Boolean(fullTranscript.trim());
+  const sourceText = hasTranscript ? fullTranscript.trim() : $('f-catatan').value.trim();
+  if (!sourceText) {
+    showToast('Belum ada rekaman obrolan atau catatan untuk diringkas', true);
+    return;
+  }
+  const normalized = normalizeSpokenTechnicalTerms(sourceText);
+  const low = normalized.toLowerCase();
+  const ext = extractFieldsFromConversation(normalized);
+  const filled = [];
+
+  if (ext.perusahaan && !$('f-perusahaan').value.trim()) { $('f-perusahaan').value = ext.perusahaan; filled.push('Perusahaan'); }
+  if (ext.daerah && !$('f-daerah').value.trim()) { $('f-daerah').value = ext.daerah; filled.push('Daerah'); }
+  if (ext.owner && !$('f-owner').value.trim()) { $('f-owner').value = ext.owner; filled.push('Owner'); }
+  if (ext.pic && !$('f-pic').value.trim()) { $('f-pic').value = ext.pic; filled.push('PIC'); }
+  if (ext.jabatan && !$('f-jabatan').value.trim()) { $('f-jabatan').value = ext.jabatan; filled.push('Jabatan'); }
+  if (ext.wa && !$('f-wa').value.trim()) { $('f-wa').value = ext.wa; filled.push('No. WA'); }
+  if (ext.email && !$('f-email').value.trim()) { $('f-email').value = ext.email; filled.push('Email'); }
+  if (ext.estimasiNilai && !$('f-nilai').value.trim()) { $('f-nilai').value = ext.estimasiNilai; filled.push('Nilai Deal'); }
+  updateMapsButton();
+
+  const prods = detectProductsFromText(normalized);
+  if (prods.length) {
+    selectedProduk = [...new Set([...selectedProduk, ...prods])];
+    document.querySelectorAll('#chip-produk .chip').forEach(c => {
+      c.classList.toggle('selected', selectedProduk.includes(c.dataset.val));
+    });
+  }
+
+  // Auto-detect Kualifikasi & Stage Pipeline dari obrolan
+  if (/belum ada kebutuhan|tidak ada ruang|sudah beli merk|sudah melakukan pembelian|belum ada keinginan|tutup|berhenti beroperasi/i.test(low)) {
+    selectedPrio = 'Cold';
+    if (/sudah beli|sudah melakukan pembelian/i.test(low)) $('f-stage').value = '6. Lost / Ditunda';
+    else $('f-stage').value = '2. Sudah Dihubungi';
+  } else if (/segera|bulan ini|kirim quote|penawaran|sph|demo|presentasi|tender|pabrik baru/i.test(low) || ext.estimasiNilai >= 300_000_000) {
+    selectedPrio = 'Hot';
+    if (/demo|presentasi|negosiasi/i.test(low)) $('f-stage').value = '4. Negosiasi / Demo';
+    else if (/quote|penawaran|sph|pricelist/i.test(low)) $('f-stage').value = '3. Penawaran / Quotation';
+  }
+  document.querySelectorAll('#prio-group .prio-btn').forEach(b => b.classList.toggle('active', b.dataset.prio === selectedPrio));
+  syncJadwalFollowUpAuto(false);
+
+  const specs = normalized.match(/\b\d+(?:[.,]\d+)?\s*(?:mm|cm|kw|watt|ton|unit|m)\b/gi) || [];
+  const summaryLines = [
+    `• Aktivitas: ${selectedVisitType}`,
+    `• Kebutuhan Mesin: ${selectedProduk.length ? selectedProduk.join(', ') : 'Penjajakan / Konsultasi'}`,
+    specs.length ? `• Parameter Teknis: ${[...new Set(specs)].join(', ')}` : null,
+    filled.length ? `• Terisi Otomatis: ${filled.join(', ')}` : null,
+    `• Hasil Obrolan: ${normalized}`
+  ].filter(Boolean);
+
+  $('f-catatan').value = summaryLines.join('\n');
+  showToast(filled.length ? `Ringkasan dibuat & ${filled.length} kolom terisi otomatis!` : 'Ringkasan obrolan berhasil dibuat!');
+});
+
+// ---------- Chips & Quick Actions ----------
+document.querySelectorAll('#chip-produk .chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const val = chip.dataset.val;
+    if (selectedProduk.includes(val)) {
+      selectedProduk = selectedProduk.filter(v => v !== val);
+      chip.classList.remove('selected');
+    } else {
+      selectedProduk.push(val);
+      chip.classList.add('selected');
+    }
+  });
+});
+
+document.querySelectorAll('#daerah-quick .chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    $('f-daerah').value = chip.dataset.daerah;
+    updateMapsButton();
+  });
+});
+
+document.querySelectorAll('#mesin-quick .chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    $('f-mesin-eksisting').value = chip.dataset.mesin;
+  });
+});
+
+document.querySelectorAll('#jabatan-quick .chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    $('f-jabatan').value = chip.dataset.jab;
+  });
+});
+
+$('btn-same-owner').addEventListener('click', () => {
+  const ow = $('f-owner').value.trim();
+  if (!ow) { showToast('Isi Nama Owner terlebih dahulu', true); return; }
+  $('f-pic').value = ow;
+  if (!$('f-jabatan').value.trim()) $('f-jabatan').value = 'Owner';
+});
+
+document.querySelectorAll('#prio-group .prio-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    selectedPrio = btn.dataset.prio;
+    document.querySelectorAll('#prio-group .prio-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    syncJadwalFollowUpAuto(false);
+  });
+});
+
+$('f-jadwal-fu').addEventListener('input', () => {
+  jadwalFuManualOverride = Boolean($('f-jadwal-fu').value);
+});
+
+function refreshSalesQuickChips() {
+  const wrap = $('sales-quick');
+  if (!wrap) return;
+  const savedSales = [...new Set(records.map(r => (r.salesPic || '').trim()).filter(Boolean))];
+  const baseList = ['Sholih Abdulloh', ...savedSales.filter(n => n.toLowerCase() !== 'sholih abdulloh')];
+  wrap.innerHTML = baseList.slice(0, 5).map(name => `<div class="chip" data-sales="${escapeAttr(name)}">${escapeHtml(name)}</div>`).join('');
+  wrap.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => { $('f-sales-pic').value = chip.dataset.sales; });
+  });
+}
+
+// Autocomplete Daerah, Bidang, Owner, PIC
+[
+  { input: 'f-daerah', box: 'sg-daerah', key: 'daerah' },
+  { input: 'f-bidang', box: 'sg-bidang', key: 'bidang' },
+  { input: 'f-owner', box: 'sg-owner', key: 'owner' },
+  { input: 'f-pic', box: 'sg-pic', key: 'pic' }
+].forEach(cfg => {
+  const input = $(cfg.input);
+  const box = $(cfg.box);
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    const vals = [...new Set(records.map(r => r[cfg.key]).filter(Boolean))];
+    const matches = q ? vals.filter(v => v.toLowerCase().includes(q)) : vals;
+    if (!matches.length) { box.classList.remove('show'); return; }
+    box.innerHTML = matches.slice(0, 6).map(v => `<div class="suggest-item">${escapeHtml(v)}</div>`).join('');
+    box.classList.add('show');
+  });
+  box.addEventListener('click', (e) => {
+    if (e.target.classList.contains('suggest-item')) {
+      input.value = e.target.textContent;
+      box.classList.remove('show');
+      updateMapsButton();
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (!input.contains(e.target) && !box.contains(e.target)) box.classList.remove('show');
+  });
+});
+
+document.addEventListener('click', (e) => {
+  if (!$('f-perusahaan').contains(e.target) && !$('sg-perusahaan').contains(e.target)) {
+    $('sg-perusahaan').classList.remove('show');
+  }
+});
+
+function escapeHtml(str) {
+  const d = document.createElement('div');
+  d.textContent = str || '';
+  return d.innerHTML;
+}
+
+function escapeAttr(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// ---------- Google Sheets Sync ----------
+function getSyncUrl() {
+  return localStorage.getItem(SYNC_URL_KEY) || localStorage.getItem(LEGACY_SYNC_KEY) || '';
+}
+
+function updateSyncStatus() {
+  const url = getSyncUrl();
+  const badge = $('sync-status');
+  const hDot = $('header-sync-dot');
+  const hLabel = $('header-sync-label');
+  $('sync-url-input').value = url;
+  if (url) {
+    badge.textContent = 'Tersambung';
+    badge.style.background = 'rgba(47,213,138,0.16)';
+    badge.style.color = 'var(--ok)';
+    hDot.classList.add('ok');
+    hLabel.textContent = 'Sheets Live';
+  } else {
+    badge.textContent = 'Belum Tersambung';
+    badge.style.background = 'var(--charcoal)';
+    badge.style.color = 'var(--steel)';
+    hDot.classList.remove('ok');
+    hLabel.textContent = 'Offline';
+  }
+}
+
+$('btn-save-sync').addEventListener('click', () => {
+  const url = $('sync-url-input').value.trim();
+  if (url && !url.startsWith('https://script.google.com/')) {
+    showToast('URL harus berawalan https://script.google.com/', true);
+    return;
+  }
+  localStorage.setItem(SYNC_URL_KEY, url);
+  updateSyncStatus();
+  showToast(url ? 'Terhubung ke Google Sheets Log Kanvasing!' : 'Koneksi dihapus');
+});
+
+async function pushToSheets(payload) {
+  const url = getSyncUrl();
+  if (!url) return;
+  try {
+    await fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {
+    console.error('Sync POST gagal', e);
+  }
+}
+
+async function pullFromSheets() {
+  const url = getSyncUrl();
+  if (!url) {
+    showToast('Tempel URL Web App Apps Script terlebih dahulu', true);
+    return;
+  }
+  showToast('Menarik & menggabungkan data dari Log Kanvasing...');
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    const sheetRecords = data.records || [];
+    const mapById = new Map(records.map(r => [r.id, r]));
+    sheetRecords.forEach(sr => {
+      if (sr.id) mapById.set(sr.id, sr);
+    });
+    records = Array.from(mapById.values()).sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
+    saveLocal();
+    renderAll();
+    showToast(`Sinkron selesai! Total ${records.length} data customer dimuat.`);
+  } catch (e) {
+    showToast('Gagal menarik data — periksa koneksi internet / URL Apps Script', true);
+  }
+}
+
+$('btn-pull-sync').addEventListener('click', pullFromSheets);
+
+// ---------- Save Record ----------
+function nextRecordId() {
+  let maxNum = 0;
+  records.forEach(r => {
+    const m = String(r.id || '').match(/^KNV-(\d+)$/i);
+    if (m) maxNum = Math.max(maxNum, Number(m[1]));
+  });
+  if (maxNum > 0 || records.length > 0) {
+    const next = Math.max(maxNum + 1, records.length + 1);
+    return 'KNV-' + String(next).padStart(3, '0');
+  }
+  return 'KNV-' + todayStr().replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 5).toUpperCase();
+}
+
+$('btn-save').addEventListener('click', () => {
+  const tanggal = $('f-tanggal').value;
+  const perusahaan = $('f-perusahaan').value.trim();
+  const daerah = $('f-daerah').value.trim();
+  const pic = $('f-pic').value.trim();
+  const wa = $('f-wa').value.trim();
+
+  if (!tanggal || !perusahaan || !daerah || !pic || !wa) {
+    showToast('Tanggal, Perusahaan, Daerah, Nama Ditemui, dan No. WA wajib diisi', true);
+    return;
+  }
+
+  if (!currentMapsLink) updateMapsButton();
+  const existing = editingId ? records.find(r => r.id === editingId) : null;
+  const stageVal = $('f-stage').value;
+
+  let statusVal = existing ? (existing.status || 'Belum Follow Up') : 'Belum Follow Up';
+  if (!existing) {
+    if (selectedVisitType === 'Visit Ulang') statusVal = 'Sudah Visit Ulang';
+    else if (selectedVisitType === 'Follow Up') statusVal = 'Sudah Follow Up';
+  }
+
+  const rec = {
+    id: editingId || nextRecordId(),
+    tanggal,
+    jenisKunjungan: selectedVisitType,
+    daerah,
+    perusahaan,
+    bidang: $('f-bidang').value.trim(),
+    mesinEksisting: $('f-mesin-eksisting').value.trim(),
+    owner: $('f-owner').value.trim() || pic,
+    pic,
+    jabatan: $('f-jabatan').value.trim(),
+    wa,
+    email: $('f-email').value.trim(),
+    produk: [...selectedProduk],
+    kualifikasi: selectedPrio,
+    stage: stageVal,
+    status: statusVal,
+    estimasiNilai: Number($('f-nilai').value) || 0,
+    jadwalFollowUp: $('f-jadwal-fu').value || getDefaultJadwalFollowUp(selectedPrio, tanggal),
+    salesPic: $('f-sales-pic').value.trim() || 'Sholih Abdulloh',
+    alamat: $('f-alamat').value.trim(),
+    mapsLink: currentMapsLink,
+    catatan: $('f-catatan').value.trim()
+  };
+
+  if (editingId) {
+    const idx = records.findIndex(r => r.id === editingId);
+    if (idx > -1) records[idx] = rec;
+    editingId = null;
+    $('btn-save').textContent = 'Simpan & Kirim ke Google Sheets';
+    $('btn-cancel-edit').style.display = 'none';
+  } else {
+    records.unshift(rec);
+  }
+
+  saveLocal();
+  pushToSheets(rec);
+  resetForm();
+  renderAll();
+  showToast('Data tersimpan!' + (getSyncUrl() ? ' Mengirim ke Google Sheets...' : ''));
+});
+
+$('btn-cancel-edit').addEventListener('click', () => {
+  editingId = null;
+  $('btn-save').textContent = 'Simpan & Kirim ke Google Sheets';
+  $('btn-cancel-edit').style.display = 'none';
+  resetForm();
+  showToast('Edit dibatalkan');
+});
+
+function resetForm() {
+  const prevSales = $('f-sales-pic').value.trim();
+  const prevDaerah = $('f-daerah').value.trim();
+  ['f-perusahaan', 'f-alamat', 'f-bidang', 'f-mesin-eksisting', 'f-owner', 'f-pic', 'f-jabatan', 'f-wa', 'f-email', 'f-nilai', 'f-catatan'].forEach(id => $(id).value = '');
+  $('f-tanggal').value = todayStr();
+  $('f-daerah').value = prevDaerah;
+  $('f-sales-pic').value = prevSales || 'Sholih Abdulloh';
+  setVisitType('Kanvas Baru');
+  selectedProduk = [];
+  document.querySelectorAll('#chip-produk .chip').forEach(c => c.classList.remove('selected'));
+  selectedPrio = 'Warm';
+  jadwalFuManualOverride = false;
+  document.querySelectorAll('#prio-group .prio-btn').forEach(b => b.classList.toggle('active', b.dataset.prio === 'Warm'));
+  $('f-stage').value = '1. Baru / Belum Follow-Up';
+  syncJadwalFollowUpAuto(true);
+  refreshSalesQuickChips();
+  committedChunks = [];
+  sessionFinalChunks = [];
+  fullTranscript = '';
+  currentMapsLink = '';
+  $('transcript-box').classList.remove('show');
+  $('transcript-editor-wrap').style.display = 'none';
+  $('f-transkrip-edit').value = '';
+  $('maps-preview').classList.remove('show');
+  $('history-banner').classList.remove('show');
+}
+
+// ---------- Follow-Up Otomatis WhatsApp & Email (Disesuaikan Kanvas Baru vs Visit Ulang) ----------
+function normalizeWaNumber(rawWa) {
+  let num = String(rawWa || '').replace(/[^0-9]/g, '');
+  if (num.startsWith('0')) num = '62' + num.slice(1);
+  else if (num.startsWith('8')) num = '62' + num;
+  return num;
+}
+
+function buildWaUrl(r) {
+  const num = normalizeWaNumber(r.wa);
+  const prodText = (r.produk && r.produk.length) ? r.produk.join(', ') : 'mesin Fiber Laser Bodor & Welding Megmeet';
+  const senderName = (r.salesPic || $('f-sales-pic').value.trim() || 'Sholih').split(' ')[0];
+  const sapaan = r.pic || r.owner || 'Bapak/Ibu';
+
+  let msg = '';
+  if (r.jenisKunjungan === 'Visit Ulang') {
+    msg = `Selamat siang ${sapaan}, saya ${senderName} dari PT Synergis Industrial Utama. Terima kasih banyak sudah meluangkan waktu saat kunjungan ulang kami ke workshop ${r.perusahaan}. Menindaklanjuti diskusi kita terkait kebutuhan ${prodText}, berikut saya lampirkan katalog teknis serta estimasi penawaran yang paling sesuai dengan kapasitas produksi di workshop. Kapan kira-kira waktu yang nyaman untuk diskusi lanjutan atau jadwal demo sampel? Terima kasih.`;
+  } else if (r.stage === '3. Penawaran / Quotation' || r.stage === '4. Negosiasi / Demo') {
+    msg = `Selamat siang ${sapaan}, saya ${senderName} dari PT Synergis Industrial Utama. Izin follow up terkait penawaran & rencana unit ${prodText} untuk ${r.perusahaan}. Apakah ada spesifikasi teknis, sampel cutting/welding, atau skema pembayaran yang perlu kami bantu siapkan agar bisa segera diproses? Terima kasih.`;
+  } else {
+    msg = `Selamat siang ${sapaan}, perkenalkan saya ${senderName} dari PT Synergis Industrial Utama (Distributor Resmi Bodor Laser & Megmeet Welding). Terima kasih atas sambutan baiknya saat tim kami berkunjung ke ${r.perusahaan}. Sesuai obrolan singkat kita mengenai kebutuhan ${prodText}, izin saya kirimkan profil perusahaan serta katalog mesin terbaru kami sebagai referensi. Jika ke depan ada rencana penambahan atau upgrade mesin produksi, kami siap bantu demo & hitung ROI-nya. Terima kasih.`;
+  }
+  return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
+}
+
+function buildMailUrl(r) {
+  const prodText = (r.produk && r.produk.length) ? r.produk.join(', ') : 'Mesin Fiber Laser Bodor & Welding Megmeet';
+  const sapaan = r.pic || r.owner || 'Bapak/Ibu';
+  const fullSender = r.salesPic || $('f-sales-pic').value.trim() || 'Sholih Abdulloh';
+
+  const subj = r.jenisKunjungan === 'Visit Ulang'
+    ? `Follow Up Kunjungan Workshop: ${r.perusahaan} — Solusi ${prodText}`
+    : `Perkenalan & Katalog Teknis PT Synergis Industrial Utama — ${r.perusahaan}`;
+
+  const body = `Halo ${sapaan},\n\nTerima kasih atas waktu dan kesempatan berdiskusi langsung bersama kami saat kunjungan ke ${r.perusahaan}.\n\nMenindaklanjuti kebutuhan ${prodText} untuk mendukung kapasitas dan efisiensi produksi di ${r.perusahaan}, bersama email ini kami siap mengirimkan katalog spesifikasi teknis, referensi customer industri serupa, serta penawaran harga terbaik dari PT Synergis Industrial Utama.\n\nApabila tim ${r.perusahaan} membutuhkan uji sampel material (test cutting/welding) atau presentasi teknis lebih lanjut, silakan beri tahu jadwal yang paling sesuai.\n\nHormat kami,\n${fullSender}\nMarketing & Sales Executive\nPT Synergis Industrial Utama`;
+
+  return `mailto:${encodeURIComponent(r.email || '')}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+}
+
+// ---------- Mulai Visit Ulang Cepat dari Kartu ----------
+window.startRevisitFromCard = function(id) {
+  const r = records.find(x => x.id === id);
+  if (!r) return;
+  editingId = null;
+  $('btn-save').textContent = 'Simpan Visit Ulang & Kirim ke Sheets';
+  $('btn-cancel-edit').style.display = 'none';
+  setVisitType('Visit Ulang');
+  $('f-tanggal').value = todayStr();
+  $('f-perusahaan').value = r.perusahaan || '';
+  $('f-daerah').value = r.daerah || '';
+  $('f-alamat').value = r.alamat || '';
+  $('f-bidang').value = r.bidang || '';
+  $('f-mesin-eksisting').value = r.mesinEksisting || '';
+  $('f-owner').value = r.owner || '';
+  $('f-pic').value = r.pic || '';
+  $('f-jabatan').value = r.jabatan || '';
+  $('f-wa').value = r.wa || '';
+  $('f-email').value = r.email || '';
+  $('f-sales-pic').value = r.salesPic || 'Sholih Abdulloh';
+  $('f-nilai').value = r.estimasiNilai || '';
+  $('f-stage').value = r.stage || '2. Sudah Dihubungi';
+  $('f-catatan').value = '';
+  selectedProduk = [...(r.produk || [])];
+  document.querySelectorAll('#chip-produk .chip').forEach(c => c.classList.toggle('selected', selectedProduk.includes(c.dataset.val)));
+  selectedPrio = r.kualifikasi || 'Warm';
+  document.querySelectorAll('#prio-group .prio-btn').forEach(b => b.classList.toggle('active', b.dataset.prio === selectedPrio));
+  jadwalFuManualOverride = false;
+  syncJadwalFollowUpAuto(true);
+  currentMapsLink = r.mapsLink || buildExactGoogleMapsUrl(r.perusahaan, r.alamat, r.daerah);
+  updateMapsButton();
+  showCompanyHistoryBanner(r.perusahaan);
+  switchTab('form');
+  window.scrollTo(0, 0);
+  showToast(`Form Visit Ulang siap untuk ${r.perusahaan}`);
+};
+
+window.updateStageInline = function(id, newStage) {
+  const r = records.find(x => x.id === id);
+  if (!r) return;
+  r.stage = newStage;
+  if (newStage !== '1. Baru / Belum Follow-Up' && (!r.status || r.status.toLowerCase().startsWith('belum'))) {
+    r.status = 'Dalam Proses';
+  }
+  saveLocal();
+  pushToSheets(r);
+  renderAll();
+  showToast(`Stage ${r.perusahaan} diperbarui ke ${newStage}`);
+};
+
+window.markFollowedUp = function(id, newStatus) {
+  const r = records.find(x => x.id === id);
+  if (!r) return;
+  r.status = newStatus;
+  if (r.stage === '1. Baru / Belum Follow-Up') r.stage = '2. Sudah Dihubungi';
+  saveLocal();
+  pushToSheets(r);
+  renderAll();
+};
+
+function renderCard(r, mode = 'list') {
+  const initial = (r.perusahaan || '?').charAt(0).toUpperCase();
+  const isDone = r.status && !r.status.toLowerCase().startsWith('belum');
+  const vtype = r.jenisKunjungan || 'Kanvas Baru';
+  const stageOptions = [
+    '1. Baru / Belum Follow-Up',
+    '2. Sudah Dihubungi',
+    '3. Penawaran / Quotation',
+    '4. Negosiasi / Demo',
+    '5. Won / Closing',
+    '6. Lost / Ditunda'
+  ];
+
+  return `
+    <div class="card" data-id="${escapeAttr(r.id)}">
+      <div class="card-top">
+        <div class="card-identity">
+          <div class="card-avatar">${escapeHtml(initial)}</div>
+          <div>
+            <div class="card-company">${escapeHtml(r.perusahaan)}</div>
+            <div class="card-sub">📍 ${escapeHtml(r.daerah || '-')} • ${formatDateID(r.tanggal)}</div>
+          </div>
+        </div>
+        <div class="badge-group">
+          <span class="badge-prio badge-${escapeAttr(r.kualifikasi || 'Warm')}">${escapeHtml(r.kualifikasi || 'Warm')}</span>
+          <span class="badge-vtype">${escapeHtml(vtype)}</span>
+        </div>
+      </div>
+
+      <div class="card-row"><b>Kontak:</b> ${escapeHtml(r.pic || r.owner || '-')} ${r.jabatan ? '(' + escapeHtml(r.jabatan) + ')' : ''} • ${escapeHtml(r.wa || '-')}</div>
+      ${r.mesinEksisting ? `<div class="card-row"><b>Mesin Eksisting:</b> ${escapeHtml(r.mesinEksisting)}</div>` : ''}
+      ${r.estimasiNilai > 0 ? `<div class="card-row"><b>Estimasi Deal:</b> <span style="color:var(--spark-2); font-weight:700;">${formatRupiah(r.estimasiNilai)}</span></div>` : ''}
+      <div class="card-row"><b>Jadwal FU:</b> ${formatDateID(r.jadwalFollowUp)} • <b>Status:</b> ${isDone ? '✅ ' + escapeHtml(r.status) : '⏳ Belum Follow Up'}</div>
+      ${r.catatan ? `<div class="card-row"><b>Catatan:</b> ${escapeHtml(r.catatan)}</div>` : ''}
+      ${r.produk && r.produk.length ? `<div class="card-tags">${r.produk.map(p => `<span class="card-tag">${escapeHtml(p)}</span>`).join('')}</div>` : ''}
+
+      <select class="stage-select-inline" onchange="updateStageInline('${escapeAttr(r.id)}', this.value)">
+        ${stageOptions.map(st => `<option value="${escapeAttr(st)}" ${(r.stage || '1. Baru / Belum Follow-Up') === st ? 'selected' : ''}>Pipeline: ${escapeHtml(st)}</option>`).join('')}
+      </select>
+
+      <div class="card-actions">
+        ${r.wa ? `<a class="wa-btn" href="${escapeAttr(buildWaUrl(r))}" target="_blank" rel="noopener" onclick="markFollowedUp('${escapeAttr(r.id)}', 'Sudah WA')">💬 WA</a>` : ''}
+        ${r.email ? `<a href="${escapeAttr(buildMailUrl(r))}" onclick="markFollowedUp('${escapeAttr(r.id)}', 'Sudah Email')">✉️ Email</a>` : ''}
+        <button type="button" class="visit-btn" onclick="startRevisitFromCard('${escapeAttr(r.id)}')">🔄 Visit Ulang</button>
+        ${r.mapsLink ? `<a href="${escapeAttr(r.mapsLink)}" target="_blank" rel="noopener">🗺️ Maps</a>` : ''}
+        ${mode === 'list' ? `<button type="button" onclick="editRecord('${escapeAttr(r.id)}')">✏️ Edit</button>` : ''}
+        ${mode === 'list' ? `<button type="button" class="del" onclick="deleteRecord('${escapeAttr(r.id)}')">🗑️</button>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+window.editRecord = function(id) {
+  const r = records.find(x => x.id === id);
+  if (!r) return;
+  editingId = id;
+  setVisitType(r.jenisKunjungan || 'Kanvas Baru');
+  $('f-tanggal').value = r.tanggal || todayStr();
+  $('f-perusahaan').value = r.perusahaan || '';
+  $('f-alamat').value = r.alamat || '';
+  currentMapsLink = r.mapsLink || '';
+  $('f-daerah').value = r.daerah || '';
+  $('f-bidang').value = r.bidang || '';
+  $('f-mesin-eksisting').value = r.mesinEksisting || '';
+  $('f-owner').value = r.owner || '';
+  $('f-pic').value = r.pic || '';
+  $('f-jabatan').value = r.jabatan || '';
+  $('f-wa').value = r.wa || '';
+  $('f-email').value = r.email || '';
+  $('f-sales-pic').value = r.salesPic || 'Sholih Abdulloh';
+  $('f-stage').value = r.stage || '1. Baru / Belum Follow-Up';
+  $('f-nilai').value = r.estimasiNilai || '';
+  $('f-jadwal-fu').value = r.jadwalFollowUp || getDefaultJadwalFollowUp(r.kualifikasi || 'Warm', r.tanggal);
+  jadwalFuManualOverride = Boolean(r.jadwalFollowUp);
+  $('f-catatan').value = r.catatan || '';
+  refreshSalesQuickChips();
+  selectedProduk = [...(r.produk || [])];
+  document.querySelectorAll('#chip-produk .chip').forEach(c => c.classList.toggle('selected', selectedProduk.includes(c.dataset.val)));
+  selectedPrio = r.kualifikasi || 'Warm';
+  document.querySelectorAll('#prio-group .prio-btn').forEach(b => b.classList.toggle('active', b.dataset.prio === selectedPrio));
+  $('btn-save').textContent = 'Update & Sinkron ke Google Sheets';
+  $('btn-cancel-edit').style.display = 'block';
+  updateMapsButton();
+  switchTab('form');
+  window.scrollTo(0, 0);
+};
+
+window.deleteRecord = function(id) {
+  if (!confirm('Hapus data customer ini dari aplikasi dan Google Sheets?')) return;
+  records = records.filter(r => r.id !== id);
+  saveLocal();
+  pushToSheets({ action: 'delete', id });
+  renderAll();
+  showToast('Data dihapus dari aplikasi & Sheets');
+};
+
+function renderPipelineView() {
+  const stages = [
+    '1. Baru / Belum Follow-Up',
+    '2. Sudah Dihubungi',
+    '3. Penawaran / Quotation',
+    '4. Negosiasi / Demo',
+    '5. Won / Closing',
+    '6. Lost / Ditunda'
+  ];
+  const activeRecords = records.filter(r => r.stage !== '6. Lost / Ditunda');
+  const totalPipelineVal = activeRecords.reduce((acc, r) => acc + (Number(r.estimasiNilai) || 0), 0);
+  $('pipe-total-value').textContent = formatRupiah(totalPipelineVal);
+  $('pipe-active-count').textContent = `${activeRecords.length} PT`;
+
+  const totalCount = Math.max(records.length, 1);
+  $('pipeline-stages-container').innerHTML = stages.map(st => {
+    const items = records.filter(r => (r.stage || '1. Baru / Belum Follow-Up') === st);
+    const val = items.reduce((s, r) => s + (Number(r.estimasiNilai) || 0), 0);
+    const pct = Math.round((items.length / totalCount) * 100);
+    const isSel = selectedPipelineStage === st;
+    return `
+      <div class="stage-bar-item ${isSel ? 'active' : ''}" onclick="togglePipelineStageFilter('${escapeAttr(st)}')">
+        <div class="stage-bar-top">
+          <span>${escapeHtml(st)}</span>
+          <span style="color:var(--spark-2);">${items.length} PT • ${formatRupiah(val)}</span>
+        </div>
+        <div class="stage-progress"><div class="stage-progress-fill" style="width:${pct}%;"></div></div>
+      </div>
+    `;
+  }).join('');
+
+  let pipeFiltered = selectedPipelineStage === 'ALL'
+    ? records.filter(r => ['3. Penawaran / Quotation', '4. Negosiasi / Demo', '5. Won / Closing'].includes(r.stage))
+    : records.filter(r => (r.stage || '1. Baru / Belum Follow-Up') === selectedPipelineStage);
+
+  if (selectedPipelineStage === 'ALL' && !pipeFiltered.length) {
+    pipeFiltered = records.slice(0, 15);
+  }
+
+  $('pipeline-list-title').textContent = selectedPipelineStage === 'ALL'
+    ? `Prospek Tahap Penawaran, Negosiasi & Won (${pipeFiltered.length})`
+    : `Prospek: ${selectedPipelineStage} (${pipeFiltered.length})`;
+
+  $('pipeline-records-container').innerHTML = pipeFiltered.length
+    ? pipeFiltered.map(r => renderCard(r, 'pipeline')).join('')
+    : '<div class="empty"><div class="empty-icon">📈</div>Belum ada prospek pada tahap ini.</div>';
+}
+
+window.togglePipelineStageFilter = function(st) {
+  selectedPipelineStage = (selectedPipelineStage === st) ? 'ALL' : st;
+  renderPipelineView();
+};
+
+function renderAll() {
+  const today = todayStr();
+  const pendingCount = records.filter(r => !r.status || r.status.toLowerCase().startsWith('belum')).length;
+  const badge = $('badge-fu');
+  badge.textContent = pendingCount;
+  badge.style.display = pendingCount > 0 ? 'inline-block' : 'none';
+
+  $('stat-total').textContent = records.length;
+  $('stat-kanvas').textContent = records.filter(r => (r.jenisKunjungan || 'Kanvas Baru') === 'Kanvas Baru').length;
+  $('stat-visit').textContent = records.filter(r => r.jenisKunjungan === 'Visit Ulang').length;
+  $('stat-hot').textContent = records.filter(r => r.kualifikasi === 'Hot').length;
+
+  // Follow Up List
+  const prioRank = { Hot: 1, Warm: 2, Cold: 3 };
+  let fuList = [...records].sort((a, b) => (prioRank[a.kualifikasi] || 9) - (prioRank[b.kualifikasi] || 9));
+  if (fuFilter === 'pending') fuList = fuList.filter(r => !r.status || r.status.toLowerCase().startsWith('belum'));
+  else if (fuFilter === 'due') fuList = fuList.filter(r => r.jadwalFollowUp && r.jadwalFollowUp <= today && r.stage !== '5. Won / Closing' && r.stage !== '6. Lost / Ditunda');
+  else if (fuFilter === 'Hot') fuList = fuList.filter(r => r.kualifikasi === 'Hot');
+  else if (fuFilter === 'revisit') fuList = fuList.filter(r => r.kualifikasi === 'Hot' || r.kualifikasi === 'Warm');
+  else if (fuFilter === 'done') fuList = fuList.filter(r => r.status && !r.status.toLowerCase().startsWith('belum'));
+
+  $('followup-container').innerHTML = fuList.length
+    ? fuList.map(r => renderCard(r, 'followup')).join('')
+    : '<div class="empty"><div class="empty-icon">🎉</div>Tidak ada antrean follow-up pada filter ini.</div>';
+
+  // Pipeline View
+  renderPipelineView();
+
+  // Data & Sync List
+  const q = $('search-input').value.trim().toLowerCase();
+  let filtered = records;
+  if (listTypeFilter === 'Hot') filtered = filtered.filter(r => r.kualifikasi === 'Hot');
+  else if (listTypeFilter !== 'all') filtered = filtered.filter(r => (r.jenisKunjungan || 'Kanvas Baru') === listTypeFilter);
+
+  if (q) {
+    filtered = filtered.filter(r =>
+      (r.perusahaan || '').toLowerCase().includes(q) ||
+      (r.daerah || '').toLowerCase().includes(q) ||
+      (r.owner || '').toLowerCase().includes(q) ||
+      (r.pic || '').toLowerCase().includes(q) ||
+      (r.mesinEksisting || '').toLowerCase().includes(q) ||
+      (r.catatan || '').toLowerCase().includes(q) ||
+      (r.produk || []).join(' ').toLowerCase().includes(q)
+    );
+  }
+
+  $('list-container').innerHTML = filtered.length
+    ? filtered.map(r => renderCard(r, 'list')).join('')
+    : '<div class="empty"><div class="empty-icon">📭</div>Belum ada data kanvasing. Tekan "Tarik & Gabungkan Data dari Sheets" atau catat kunjungan baru.</div>';
+}
+
+document.querySelectorAll('#fu-filters .filter-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    fuFilter = pill.dataset.fu;
+    document.querySelectorAll('#fu-filters .filter-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    renderAll();
+  });
+});
+
+document.querySelectorAll('#list-type-filters .filter-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    listTypeFilter = pill.dataset.ltype;
+    document.querySelectorAll('#list-type-filters .filter-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    renderAll();
+  });
+});
+
+$('search-input').addEventListener('input', renderAll);
+
+function switchTab(viewName) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + viewName));
+  if (viewName === 'list') updateSyncStatus();
+  renderAll();
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.view));
+});
+
+// ---------- Export Excel (.xlsx) ----------
+$('btn-export').addEventListener('click', () => {
+  if (!records.length) {
+    showToast('Belum ada data untuk di-export', true);
+    return;
+  }
+  const headers = [
+    'ID Record', 'Tanggal Kunjungan', 'Jenis Kunjungan', 'Daerah / Kawasan', 'Nama Perusahaan',
+    'Bidang Usaha', 'Mesin Eksisting', 'Nama Owner', 'Nama yang Ditemui', 'Jabatan',
+    'No. WhatsApp', 'Email', 'Minat Produk / Kebutuhan', 'Kualifikasi Lead', 'Stage CRM Pipeline',
+    'Status Follow-Up', 'Estimasi Nilai Deal (Rp)', 'Jadwal Follow-Up Berikutnya', 'PIC Sales',
+    'Alamat & Link Google Maps', 'Hasil / Ringkasan Obrolan'
+  ];
+  const rows = records.map(r => [
+    r.id, r.tanggal, r.jenisKunjungan || 'Kanvas Baru', r.daerah, r.perusahaan,
+    r.bidang, r.mesinEksisting, r.owner, r.pic, r.jabatan,
+    r.wa, r.email, (r.produk || []).join(', '), r.kualifikasi, r.stage,
+    r.status, r.estimasiNilai || 0, r.jadwalFollowUp || '', r.salesPic || 'Sholih Abdulloh',
+    [r.alamat, r.mapsLink].filter(Boolean).join(' | '), r.catatan
+  ]);
+  const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Data Kanvasing');
+  XLSX.writeFile(wb, `Log-Kanvasing-SIU-${todayStr()}.xlsx`);
+  showToast('Backup Excel berhasil diunduh!');
+});
+
+function saveLocal() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+}
+
+let toastTimer;
+function showToast(msg, isError = false) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.background = isError ? '#ff6b6b' : 'var(--ok)';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ---------- Init & Migrasi Data Lama ----------
+try {
+  const currentData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  const legacyData = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || '[]');
+  if (currentData.length) {
+    records = currentData;
+  } else if (legacyData.length) {
+    records = legacyData.map((old, i) => ({
+      id: old.id || ('KNV-' + String(i + 1).padStart(3, '0')),
+      tanggal: old.tanggal || todayStr(),
+      jenisKunjungan: 'Kanvas Baru',
+      daerah: old.daerah || '',
+      perusahaan: old.perusahaan || '',
+      bidang: old.bidang || '',
+      mesinEksisting: old.mesineksisting || '',
+      owner: old.owner || old.kontak || '',
+      pic: old.kontak || old.owner || '',
+      jabatan: '',
+      wa: old.hp || '',
+      email: old.email || '',
+      produk: old.kebutuhan || [],
+      kualifikasi: 'Warm',
+      stage: '2. Sudah Dihubungi',
+      status: 'Sudah Visit',
+      estimasiNilai: 0,
+      jadwalFollowUp: addDaysStr(old.tanggal || todayStr(), 7),
+      salesPic: 'Sholih Abdulloh',
+      alamat: old.lokasi || '',
+      mapsLink: old.mapsLink || '',
+      catatan: old.hasil || ''
+    }));
+    saveLocal();
+  }
+} catch (e) {
+  records = [];
+}
+
+$('f-tanggal').value = todayStr();
+$('f-sales-pic').value = (records[0] && records[0].salesPic) || 'Sholih Abdulloh';
+syncJadwalFollowUpAuto(true);
+refreshSalesQuickChips();
+updateSyncStatus();
+renderAll();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
